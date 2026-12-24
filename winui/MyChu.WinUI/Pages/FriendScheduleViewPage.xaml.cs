@@ -109,6 +109,7 @@ public sealed partial class FriendScheduleViewPage : Page
             panel.Children.Add(new TextBlock
             {
                 Text = course.Name,
+                Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
                 FontWeight = FontWeights.SemiBold,
                 FontSize = span >= 2 ? 12 : 11,
                 TextWrapping = TextWrapping.Wrap,
@@ -120,6 +121,7 @@ public sealed partial class FriendScheduleViewPage : Page
                 panel.Children.Add(new TextBlock
                 {
                     Text = course.Location,
+                    Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
                     FontSize = 10,
                     Opacity = 0.75,
                     TextWrapping = TextWrapping.Wrap,
@@ -132,6 +134,7 @@ public sealed partial class FriendScheduleViewPage : Page
                 panel.Children.Add(new TextBlock
                 {
                     Text = course.Teacher,
+                    Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
                     FontSize = 10,
                     Opacity = 0.65,
                     TextWrapping = TextWrapping.Wrap,

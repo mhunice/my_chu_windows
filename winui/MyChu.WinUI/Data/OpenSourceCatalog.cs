@@ -12,7 +12,7 @@ public sealed record OpenSourceAssetLicense(IReadOnlyList<string> Packages, stri
 public sealed class OpenSourceCatalog
 {
     public string LicenseSummary { get; init; } = "本应用依照 Mozilla Public License 2.0 协议开源。";
-    public string RepositoryUrl { get; init; } = "https://github.com/RinnMoe/my_chu";
+    public string RepositoryUrl { get; init; } = "https://github.com/mhunice/my_chu_windows";
     public List<OpenSourceLink> Acknowledgements { get; init; } = [];
     public OpenSourceLink? HighlightedDependency { get; init; }
     public List<OpenSourceDependency> Dependencies { get; init; } = [];

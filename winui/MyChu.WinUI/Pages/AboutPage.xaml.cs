@@ -104,7 +104,7 @@ public sealed partial class AboutPage : Page
         AboutHost.Children.Clear();
         AboutHost.Children.Add(SettingCard.Create(
             "\uE8BD", "建言献策", "分享你遇到的问题或建议", null,
-            () => _ = OpenUrlAsync("https://github.com/RinnMoe/my_chu/issues")));
+            () => _ = OpenUrlAsync("https://github.com/mhunice/my_chu_windows/issues")));
         AboutHost.Children.Add(SettingCard.Create(
             "\uE8B9", "赞赏", "支持本项目", null,
             () => _ = ShowAppreciationAsync()));

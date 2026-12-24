@@ -2,7 +2,7 @@
 
 Windows 版适配：[mhunice](https://github.com/mhunice)。原版作者：[Rinn](https://github.com/RinnMoe)。
 
-本项目免费，沿用 [MPL-2.0](../LICENSE)；本版源码位于 [mhunice/my_chu](https://github.com/mhunice/my_chu)，上游为 [RinnMoe/my_chu](https://github.com/RinnMoe/my_chu)。
+本项目免费，沿用 [MPL-2.0](../LICENSE)；本版源码位于 [mhunice/my_chu_windows](https://github.com/mhunice/my_chu_windows)，上游为 [RinnMoe/my_chu](https://github.com/RinnMoe/my_chu)。
 
 ## 功能状态
 
@@ -46,7 +46,7 @@ dotnet build winui/MyChu.WinUI/MyChu.WinUI.csproj -c Debug `
 - 新 Windows 用户第一次使用需自行登录；同一 Windows 用户曾登录过时，会复用该用户自己的本地会话。重装时保留原用户数据不等于把它打进安装包。
 - EXE 安装器尚无正式代码签名，Windows 可能提示未知发布者。自签名 MSIX 需要额外配置证书信任，不作为普通用户的首选安装方式。
 
-发布附件以 [Releases](https://github.com/mhunice/my_chu/releases) 的实际内容为准。旧版下载及旧标签已撤回，不应继续分发旧文件。
+发布附件以 [Releases](https://github.com/mhunice/my_chu_windows/releases) 的实际内容为准。旧版下载及旧标签已撤回，不应继续分发旧文件。
 
 ### 1.0.1 隐私修订验证
 

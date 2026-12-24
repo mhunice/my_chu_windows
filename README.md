@@ -6,7 +6,7 @@
 
 长安大学校园助手 [MyCHU](https://github.com/RinnMoe/my_chu) 的 Windows 客户端
 
-**[下载安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)** · [下载免安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip) · [发布说明](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.1) · [反馈问题](https://github.com/mhunice/my_chu/issues)
+**[下载安装版](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)** · [下载免安装版](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip) · [发布说明](https://github.com/mhunice/my_chu_windows/releases/tag/windows-v1.0.1) · [反馈问题](https://github.com/mhunice/my_chu_windows/issues)
 
 </div>
 
@@ -25,12 +25,12 @@
 
 ## 下载与安装
 
-当前最新版本为 [windows-v1.0.1](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.1)，仅支持 **Windows x64**：
+当前最新版本为 [windows-v1.0.1](https://github.com/mhunice/my_chu_windows/releases/tag/windows-v1.0.1)，仅支持 **Windows x64**：
 
-- **安装版（约 180 MB）**：下载 [MyCHU-Setup-1.0.1-x64.exe](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
-- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.1-x64.zip](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
+- **安装版（约 180 MB）**：下载 [MyCHU-Setup-1.0.1-x64.exe](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
+- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.1-x64.zip](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
 
-如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/SHA256SUMS.txt)。
+如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/SHA256SUMS.txt)。
 
 安装与运行说明：
 
@@ -56,7 +56,7 @@
 
 ## 问题反馈
 
-使用中遇到问题或有改进建议，欢迎前往 [Issues](https://github.com/mhunice/my_chu/issues) 提交反馈。描述问题时请尽量说明复现步骤，并附上报错信息或截图；提交前请注意隐去学号、密码等个人敏感信息。
+使用中遇到问题或有改进建议，欢迎前往 [Issues](https://github.com/mhunice/my_chu_windows/issues) 提交反馈。描述问题时请尽量说明复现步骤，并附上报错信息或截图；提交前请注意隐去学号、密码等个人敏感信息。
 
 ## 作者与致谢
 
@@ -68,4 +68,4 @@
 
 ## 开源协议
 
-本项目基于 [MPL-2.0](LICENSE) 协议开源。如对代码进行修改并重新分发，请保留原有许可声明并公开对应版本的源码。本 Windows 版的完整源码托管于 [mhunice/my_chu](https://github.com/mhunice/my_chu)。
+本项目基于 [MPL-2.0](LICENSE) 协议开源。如对代码进行修改并重新分发，请保留原有许可声明并公开对应版本的源码。本 Windows 版的完整源码托管于 [mhunice/my_chu_windows](https://github.com/mhunice/my_chu_windows)。

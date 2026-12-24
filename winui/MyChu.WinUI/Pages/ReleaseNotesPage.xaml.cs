@@ -82,7 +82,7 @@ public sealed partial class ReleaseNotesPage : Page
     {
         try
         {
-            await Launcher.LaunchUriAsync(new Uri("https://github.com/mhunice/my_chu/releases"));
+            await Launcher.LaunchUriAsync(new Uri("https://github.com/mhunice/my_chu_windows/releases"));
         }
         catch
         {
