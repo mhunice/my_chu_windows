@@ -12,8 +12,7 @@ namespace MyChu_WinUI.Services;
 public static class MailSessionService
 {
     private static readonly string FilePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "mail-session.bin");
+        AppDataPaths.Root, "mail-session.bin");
 
     private static readonly string[] CookieUris =
     [

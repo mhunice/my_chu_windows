@@ -9,7 +9,8 @@ namespace MyChu.Setup;
 internal static class Program
 {
     private const string AppName = "MyCHU";
-    private const string AppVersion = "1.0.0";
+    private static readonly string AppVersion =
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.1";
     private const string Publisher = "mhunice";
     private const string RunKeyPath = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
     private const string UninstallKeyPath = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\MyCHU";

@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text.Json;
 
 namespace MyChu_WinUI.Features.FriendSchedule;
@@ -6,8 +7,7 @@ namespace MyChu_WinUI.Features.FriendSchedule;
 public static class FriendScheduleShareIdentity
 {
     private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "friend-share-source.json");
+        AppDataPaths.Root, "friend-share-source.json");
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     public static async Task<string> GetOrCreateAsync(string accountKey)

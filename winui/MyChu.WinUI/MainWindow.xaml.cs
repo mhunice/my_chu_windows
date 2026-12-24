@@ -15,6 +15,10 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        // Native caption buttons do not inherit the XAML root's RequestedTheme.
+        AppTitleBar.ActualThemeChanged += (_, _) => UpdateCaptionButtonColors();
+        AppTitleBar.Loaded += (_, _) => UpdateCaptionButtonColors();
+        UpdateCaptionButtonColors();
         AppWindow.SetIcon("Assets/AppIcon.ico");
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 840));
 
@@ -28,6 +32,27 @@ public sealed partial class MainWindow : Window
 
         NavFrame.Navigate(typeof(HomePage));
         _ = ApplyThemeAsync();
+    }
+
+    private void UpdateCaptionButtonColors()
+    {
+        var dark = AppTitleBar.ActualTheme == ElementTheme.Dark;
+        var foreground = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        var titleBar = AppWindow.TitleBar;
+        titleBar.ButtonForegroundColor = foreground;
+        titleBar.ButtonHoverForegroundColor = foreground;
+        titleBar.ButtonPressedForegroundColor = foreground;
+        titleBar.ButtonInactiveForegroundColor = dark
+            ? Windows.UI.Color.FromArgb(255, 153, 153, 153)
+            : Windows.UI.Color.FromArgb(255, 102, 102, 102);
+        titleBar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        titleBar.ButtonHoverBackgroundColor = dark
+            ? Windows.UI.Color.FromArgb(24, 255, 255, 255)
+            : Windows.UI.Color.FromArgb(24, 0, 0, 0);
+        titleBar.ButtonPressedBackgroundColor = dark
+            ? Windows.UI.Color.FromArgb(48, 255, 255, 255)
+            : Windows.UI.Color.FromArgb(48, 0, 0, 0);
     }
 
     private async Task ApplyThemeAsync()

@@ -82,8 +82,7 @@ public sealed class PublicHolidayService
     }
 
     private static string CachePath(int year) => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", $"public-holidays-{year}.json");
+        AppDataPaths.Root, $"public-holidays-{year}.json");
 
     private static async Task<(DateTime? FetchedAt, List<PublicHolidayDay> Days)> ReadDiskAsync(int year)
     {

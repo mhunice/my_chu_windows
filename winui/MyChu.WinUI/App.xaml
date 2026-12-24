@@ -10,7 +10,24 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+            <!-- Keep programmatically created cards bound to the element's theme,
+                 rather than a one-time lookup of the application's theme. -->
+            <Style x:Key="SettingCardButtonStyle" TargetType="Button">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+            <Style x:Key="SettingCardSecondaryTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <Style x:Key="SettingCardSecondaryIconStyle" TargetType="FontIcon">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+            <!-- Applied before CoreWebView2 creation/navigation. This colors only
+                 the native browser surface, never the external document. -->
+            <Style x:Key="CampusWebViewStyle" TargetType="WebView2">
+                <Setter Property="DefaultBackgroundColor" Value="{ThemeResource SolidBackgroundFillColorBase}" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

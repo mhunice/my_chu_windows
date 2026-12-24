@@ -25,8 +25,7 @@ public static class PreferencesStore
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "preferences.json");
+        AppDataPaths.Root, "preferences.json");
 
     public static async Task<AppPreferences> LoadAsync()
     {

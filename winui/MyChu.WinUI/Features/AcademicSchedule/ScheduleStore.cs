@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text.Json;
 
 namespace MyChu_WinUI.Features.AcademicSchedule;
@@ -13,8 +14,7 @@ public static class ScheduleStore
         WriteIndented = true,
     };
 
-    private static string DataDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyCHU");
+    private static string DataDirectory => AppDataPaths.Root;
     private static string ArchiveDirectory => Path.Combine(DataDirectory, "schedules");
     private static string ActiveFilePath => Path.Combine(DataDirectory, "active-semester.txt");
     private static string LegacyFilePath => Path.Combine(DataDirectory, "schedule.json");

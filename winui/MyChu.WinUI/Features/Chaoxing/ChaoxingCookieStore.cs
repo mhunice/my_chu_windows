@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -73,8 +74,7 @@ public static class ChaoxingCookieNormalizer
 public sealed class ChaoxingCookieStore
 {
     private static readonly string SessionPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "chaoxing.session.bin");
+        AppDataPaths.Root, "chaoxing.session.bin");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

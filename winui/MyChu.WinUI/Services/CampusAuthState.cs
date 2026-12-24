@@ -6,7 +6,7 @@ namespace MyChu_WinUI.Services;
 public static class CampusAuthState
 {
     private static readonly string MarkerPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyCHU", "session.json");
+        AppDataPaths.Root, "session.json");
     private static bool _initialized;
     public static bool IsSignedIn { get; private set; }
     public static DateTimeOffset VerifiedAt { get; private set; }

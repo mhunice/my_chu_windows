@@ -31,6 +31,7 @@ public sealed partial class ManualServicePage : Page
         _entryUrl = parameter.EntryUrl;
         _title = parameter.Title;
         PageTitle.Text = parameter.Title;
+        SetLoading();
         try
         {
             var core = await CampusWebViewBootstrap.EnsureAsync(ServiceWebView);
@@ -47,7 +48,7 @@ public sealed partial class ManualServicePage : Page
   meta.content = 'width=device-width, initial-scale=1';
   var style = document.createElement('style');
   style.id = 'mychu-phone';
-  style.textContent = 'body{max-width:400px!important;margin:0 auto!important;min-height:100vh;box-shadow:0 0 12px rgba(0,0,0,0.08);background:#fff!important;}';
+  style.textContent = 'body{max-width:400px!important;margin:0 auto!important;min-height:100vh;box-shadow:0 0 12px rgba(0,0,0,0.08);}';
   document.head.appendChild(style);
   // Re-add after SPA route changes wipe the DOM.
   new MutationObserver(function () {
@@ -66,6 +67,9 @@ public sealed partial class ManualServicePage : Page
         catch (Exception error)
         {
             StatusText.Text = "页面初始化失败：" + error.Message;
+            LoadingRing.IsActive = false;
+            LoadingText.Text = "页面初始化失败，请返回后重试。";
+            LoadingOverlay.Visibility = Visibility.Visible;
         }
     }
 
@@ -74,10 +78,24 @@ public sealed partial class ManualServicePage : Page
         if (Frame.CanGoBack) Frame.GoBack();
     }
 
+    private void SetLoading()
+    {
+        LoadingText.Text = "正在加载网页…";
+        LoadingRing.IsActive = true;
+        LoadingOverlay.Visibility = Visibility.Visible;
+        StatusText.Text = "正在加载…";
+    }
+
+    private void ServiceWebView_NavigationStarting(WebView2 sender,
+        CoreWebView2NavigationStartingEventArgs args) => SetLoading();
+
     private void ServiceWebView_NavigationCompleted(WebView2 sender,
         Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs args)
     {
         StatusText.Text = args.IsSuccess ? "页面已加载。" : $"页面加载失败：{args.WebErrorStatus}";
+        LoadingRing.IsActive = false;
+        LoadingText.Text = StatusText.Text;
+        LoadingOverlay.Visibility = args.IsSuccess ? Visibility.Collapsed : Visibility.Visible;
     }
 }
 

@@ -11,7 +11,7 @@ public static class SilentLoginService
 {
     private static readonly object Gate = new();
     private static readonly string CredentialPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyCHU", "credentials.bin");
+        AppDataPaths.Root, "credentials.bin");
     private static SavedLoginCredential? _pending;
     private static bool _initialized;
     public static bool HasSavedCredential => File.Exists(CredentialPath);

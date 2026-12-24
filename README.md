@@ -6,7 +6,7 @@
 
 长安大学校园助手 [MyCHU](https://github.com/RinnMoe/my_chu) 的 Windows 客户端
 
-**[下载安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)** · [下载免安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip) · [发布说明](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0) · [反馈问题](https://github.com/mhunice/my_chu/issues)
+**[下载安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)** · [下载免安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip) · [发布说明](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.1) · [反馈问题](https://github.com/mhunice/my_chu/issues)
 
 </div>
 
@@ -21,16 +21,16 @@
 - **校园服务**：提供校园地图（支持地点与教室搜索、部分教学楼室内图，可从课表或考试地点直接跳转定位）、通知公告、校历、宿舍电费、空闲充电桩及体测计算器。
 - **邮箱与提醒**：内置校园邮箱入口，登录后可保持会话；首页集中展示当日课程、天气与近期事项，并在课前、考试及待办截止前发送提醒。
 
-部分服务以内置浏览器方式加载原网页。需要登录的功能在首次使用时按提示完成认证即可；当学校要求验证码或会话过期时，需要重新验证。
+部分服务以内置浏览器方式加载原网页。**安装包不带开发者的账号、密码或登录状态，每个人都需要用自己的账号登录。** 同一台电脑、同一 Windows 用户之前登录过的，会复用本人保存在本机的会话；学校要求重新验证时，仍需再次登录。
 
 ## 下载与安装
 
-当前最新版本为 [windows-v1.0.0](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0)，仅支持 **Windows x64**：
+当前最新版本为 [windows-v1.0.1](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.1)，仅支持 **Windows x64**：
 
-- **安装版（约 180 MB）**：下载 [MyCHU-Setup.exe](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
-- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.0-x64.zip](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
+- **安装版（约 180 MB）**：下载 [MyCHU-Setup-1.0.1-x64.exe](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
+- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.1-x64.zip](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
 
-如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/SHA256SUMS.txt)。
+如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.1/SHA256SUMS.txt)。
 
 安装与运行说明：
 

@@ -1,8 +1,7 @@
 name: Android Release APK
 
+# This Windows adaptation must not build Android APKs when a Windows release is published.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:

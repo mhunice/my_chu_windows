@@ -76,7 +76,7 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
-            <Frame x:Name="NavFrame" />
+            <Frame x:Name="NavFrame" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
         </NavigationView>
     </Grid>
 </Window>

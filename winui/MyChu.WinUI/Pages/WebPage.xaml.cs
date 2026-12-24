@@ -41,36 +41,63 @@ public sealed partial class WebPage : Page
         _title = title ?? string.Empty;
         _url = url;
         PageTitle.Text = _title;
-        var core = await CampusWebViewBootstrap.EnsureAsync(ServiceWebView);
-        if (Uri.TryCreate(url, UriKind.Absolute, out var chaoxingTarget) &&
-            (chaoxingTarget.Host == "chaoxing.com" || chaoxingTarget.Host.EndsWith(".chaoxing.com", StringComparison.Ordinal)))
+        SetLoading();
+        try
         {
-            try
+            var core = await CampusWebViewBootstrap.EnsureAsync(ServiceWebView);
+            if (Uri.TryCreate(url, UriKind.Absolute, out var chaoxingTarget) &&
+                (chaoxingTarget.Host == "chaoxing.com" || chaoxingTarget.Host.EndsWith(".chaoxing.com", StringComparison.Ordinal)))
             {
-                await MyChu_WinUI.Features.Chaoxing.ChaoxingSession.Instance.SeedWebViewAsync(core);
+                try
+                {
+                    await MyChu_WinUI.Features.Chaoxing.ChaoxingSession.Instance.SeedWebViewAsync(core);
+                }
+                catch
+                {
+                }
             }
-            catch
+            if (Uri.TryCreate(url, UriKind.Absolute, out var zhihuishuTarget) &&
+                (zhihuishuTarget.Host == "zhihuishu.com" ||
+                 zhihuishuTarget.Host.EndsWith(".zhihuishu.com", StringComparison.Ordinal)))
             {
+                try
+                {
+                    await MyChu_WinUI.Features.Zhihuishu.ZhihuishuSession.Instance.SeedWebViewAsync(core);
+                }
+                catch
+                {
+                }
             }
+            if (IsMailUrl(url))
+            {
+                await MailSessionService.RestoreAsync(core);
+            }
+            ServiceWebView.Source = new Uri(url);
         }
-        if (Uri.TryCreate(url, UriKind.Absolute, out var zhihuishuTarget) &&
-            (zhihuishuTarget.Host == "zhihuishu.com" ||
-             zhihuishuTarget.Host.EndsWith(".zhihuishu.com", StringComparison.Ordinal)))
+        catch
         {
-            try
-            {
-                await MyChu_WinUI.Features.Zhihuishu.ZhihuishuSession.Instance.SeedWebViewAsync(core);
-            }
-            catch
-            {
-            }
+            PageStatus.Text = "页面初始化失败，请刷新重试。";
+            ShowLoadError(PageStatus.Text);
         }
-        if (IsMailUrl(url))
-        {
-            await MailSessionService.RestoreAsync(core);
-        }
-        ServiceWebView.Source = new Uri(url);
     }
+
+    private void SetLoading()
+    {
+        LoadingText.Text = "正在加载网页…";
+        LoadingRing.IsActive = true;
+        LoadingOverlay.Visibility = Visibility.Visible;
+        PageStatus.Text = "正在加载…";
+    }
+
+    private void ShowLoadError(string message)
+    {
+        LoadingRing.IsActive = false;
+        LoadingText.Text = message;
+        LoadingOverlay.Visibility = Visibility.Visible;
+    }
+
+    private void ServiceWebView_NavigationStarting(WebView2 sender,
+        Microsoft.Web.WebView2.Core.CoreWebView2NavigationStartingEventArgs args) => SetLoading();
 
     private static bool IsMailUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
@@ -89,7 +116,11 @@ public sealed partial class WebPage : Page
     {
         if (_url is not null)
         {
-            ServiceWebView.Source = new Uri(_url);
+            SetLoading();
+            if (ServiceWebView.CoreWebView2 is { } core)
+                core.Reload();
+            else
+                ServiceWebView.Source = new Uri(_url);
         }
     }
 
@@ -100,9 +131,12 @@ public sealed partial class WebPage : Page
         if (!args.IsSuccess)
         {
             PageStatus.Text = $"页面加载失败：{args.WebErrorStatus}";
+            ShowLoadError(PageStatus.Text);
             return;
         }
 
+        LoadingRing.IsActive = false;
+        LoadingOverlay.Visibility = Visibility.Collapsed;
         PageStatus.Text = "页面已加载。需要统一身份认证时，请在该页面内完成登录。";
         var core = sender.CoreWebView2;
         if (core == null || _url is not { } url) return;

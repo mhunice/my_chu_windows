@@ -27,7 +27,7 @@ public sealed class ReminderSettings
 public static class ReminderSettingsStore
 {
     private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyCHU", "reminders.json");
+        AppDataPaths.Root, "reminders.json");
 
     public static async Task<ReminderSettings> LoadAsync()
     {

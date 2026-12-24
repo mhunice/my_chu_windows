@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text.Json;
 using MyChu_WinUI.Features.AcademicSchedule;
 
@@ -19,7 +20,7 @@ public static class CourseRecordStore
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyCHU", "course-notes.json");
+        AppDataPaths.Root, "course-notes.json");
 
     /// <summary>对照原版 CourseRecordLocation.courseKeyFor。</summary>
     public static string CourseKeyFor(string semesterId, AcademicScheduleEntry entry)

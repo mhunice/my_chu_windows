@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text.Json;
 
 namespace MyChu_WinUI.Features.AcademicSchedule;
@@ -7,8 +8,7 @@ public sealed class PersonalScheduleStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = false };
 
-    private static string DataDirectory => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MyCHU");
+    private static string DataDirectory => AppDataPaths.Root;
     private static string LegacyFilePath => Path.Combine(DataDirectory, "personal-schedule.json");
 
     private static string FilePathFor(string semesterId) => Path.Combine(

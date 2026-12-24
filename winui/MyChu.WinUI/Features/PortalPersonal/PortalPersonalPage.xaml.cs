@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -22,8 +23,7 @@ public sealed partial class PortalPersonalPage : Page
     private int _statusGeneration;
     private int _todoGeneration;
     private readonly string _balancePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "portal-balance-hidden.txt");
+        AppDataPaths.Root, "portal-balance-hidden.txt");
 
     public PortalPersonalPage()
     {

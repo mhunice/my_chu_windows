@@ -45,6 +45,7 @@ public partial class App : Application
     /// <param name="args">Details about the launch request and process.</param>
     private static async Task ApplyAutoStartAsync()
     {
+        if (AppDataPaths.IsIsolated) return;
         try
         {
             var preferences = await PreferencesStore.LoadAsync();
@@ -60,7 +61,7 @@ public partial class App : Application
         _window = new MainWindow();
         MainWindowInstance = _window;
         _window.Activate();
-        ReminderEngine.Start();
+        if (!AppDataPaths.IsIsolated) ReminderEngine.Start();
         _ = ApplyAutoStartAsync();
     }
 }

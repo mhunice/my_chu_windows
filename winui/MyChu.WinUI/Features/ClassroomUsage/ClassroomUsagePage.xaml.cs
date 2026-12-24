@@ -178,8 +178,7 @@ public sealed partial class ClassroomUsagePage : Page
     }
 
     private static string PreferredLocationPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "classroom_usage_location.txt");
+        AppDataPaths.Root, "classroom_usage_location.txt");
 
     private static async Task<string?> ReadPreferredLocationAsync()
     {

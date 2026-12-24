@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\MyChu.WinUI\Services\AppDataPaths.cs" Link="AppDataPaths.cs" />
     <Compile Include="..\..\MyChu.WinUI\Services\PublicHolidayService.cs" Link="PublicHolidayService.cs" />
     <Compile Include="..\..\MyChu.WinUI\Features\Home\PublicHolidayFocus.cs" Link="PublicHolidayFocus.cs" />
   </ItemGroup>

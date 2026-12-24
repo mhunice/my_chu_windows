@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,8 +15,7 @@ public sealed record SavedRecord(string Label, List<SavedMeter> Meters);
 public sealed partial class DormElectricityPage : Page
 {
     private static readonly string StorePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU",
+        AppDataPaths.Root,
         "dorm_electricity.json");
 
     private readonly DormElectricitySessionService _service = new();

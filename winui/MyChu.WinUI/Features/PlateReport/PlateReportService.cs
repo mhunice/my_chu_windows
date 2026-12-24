@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -130,8 +131,7 @@ public sealed partial class PlateReportService
     private async Task<string> GetTicketAsync(CancellationToken token)
     {
         if (_ticket is not null) return _ticket;
-        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MyCHU", "plate_ticket.txt");
+        var path = Path.Combine(AppDataPaths.Root, "plate_ticket.txt");
         try
         {
             if (File.Exists(path))

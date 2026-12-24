@@ -63,7 +63,7 @@
                                 x:Name="ShareStudentBox"
                                 Header="好友学号"
                                 MinWidth="220"
-                                PlaceholderText="例如 REDACTED_PERSONAL_TEST_VALUE" />
+                                PlaceholderText="请输入好友学号" />
                             <Button
                                 x:Name="ShareButton"
                                 Content="发送"

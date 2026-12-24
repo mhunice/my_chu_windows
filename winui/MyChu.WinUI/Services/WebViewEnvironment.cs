@@ -4,7 +4,7 @@ namespace MyChu_WinUI.Services;
 
 /// <summary>
 /// One WebView2 profile for the whole application. Keeping the profile under
-/// LocalAppData (not beside the executable) preserves cookies and storage when
+/// the shared data root (LocalAppData by default, not beside the executable) preserves cookies and storage when
 /// the app is rebuilt/updated, and guarantees every WebView2 control shares
 /// the same CAS session.
 /// </summary>
@@ -16,8 +16,7 @@ public static class WebViewEnvironment
         _environment ??= CreateAsync();
 
     public static string UserDataFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU",
+        AppDataPaths.Root,
         "WebView2");
 
     private static async Task<CoreWebView2Environment> CreateAsync()

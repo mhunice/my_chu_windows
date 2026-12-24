@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text.Json;
 
 namespace MyChu_WinUI.Features.AcademicGrades;
@@ -9,8 +10,7 @@ namespace MyChu_WinUI.Features.AcademicGrades;
 public static class GradeCache
 {
     private static readonly string CachePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU",
+        AppDataPaths.Root,
         "grades.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new()

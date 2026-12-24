@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -70,8 +71,7 @@ public sealed class FriendScheduleStore
     public FriendScheduleStore(string? rootDirectory = null)
     {
         _root = rootDirectory ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "MyCHU", "friend_schedules");
+            AppDataPaths.Root, "friend_schedules");
     }
 
     private string IndexPath => Path.Combine(_root, "index.json");

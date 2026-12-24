@@ -35,8 +35,7 @@ public sealed class MobileCampusSessionService
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static string? _cachedToken;
     private static readonly string TokenPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU",
+        AppDataPaths.Root,
         "mobile-campus-token.txt");
 
     private static readonly JsonSerializerOptions JsonOptions = new()

@@ -21,6 +21,9 @@ public static class CampusWebViewBootstrap
 
     public static async Task<CoreWebView2> EnsureAsync(WebView2 webView)
     {
+        // Resolve the native surface color before creating the browser, so an
+        // unpainted document cannot briefly expose the default black surface.
+        webView.Style ??= (Microsoft.UI.Xaml.Style)Microsoft.UI.Xaml.Application.Current.Resources["CampusWebViewStyle"];
         await webView.EnsureCoreWebView2Async(await WebViewEnvironment.GetAsync());
         var core = webView.CoreWebView2 ?? throw new InvalidOperationException("WebView2 尚未初始化");
         if (Attachments.TryGetValue(webView, out var existing))

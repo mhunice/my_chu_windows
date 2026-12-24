@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -160,8 +161,7 @@ public static class ZhihuishuCookieNormalizer
 public sealed class ZhihuishuCookieStore
 {
     private static readonly string SessionPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "zhihuishu.session.bin");
+        AppDataPaths.Root, "zhihuishu.session.bin");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

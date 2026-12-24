@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -43,8 +44,7 @@ public sealed class FriendScheduleTransferService
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
     private static string StatePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "friend-transfers.json");
+        AppDataPaths.Root, "friend-transfers.json");
 
     private sealed class TransferMeta
     {

@@ -39,7 +39,7 @@ public static class SettingCard
             {
                 Text = description,
                 FontSize = 12,
-                Foreground = Resource("TextFillColorSecondaryBrush"),
+                Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
                 TextWrapping = TextWrapping.Wrap,
                 MaxLines = 2,
                 TextTrimming = TextTrimming.CharacterEllipsis,
@@ -60,7 +60,7 @@ public static class SettingCard
             {
                 Text = status,
                 FontSize = 12,
-                Foreground = Resource("TextFillColorSecondaryBrush"),
+                Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
                 VerticalAlignment = VerticalAlignment.Center,
             });
         }
@@ -68,7 +68,7 @@ public static class SettingCard
         {
             Glyph = "\uE76C",
             FontSize = 12,
-            Foreground = Resource("TextFillColorSecondaryBrush"),
+            Style = (Style)Application.Current.Resources["SettingCardSecondaryIconStyle"],
             VerticalAlignment = VerticalAlignment.Center,
         });
         Grid.SetColumn(right, 2);
@@ -80,8 +80,7 @@ public static class SettingCard
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             Padding = new Thickness(16, 10, 16, 10),
-            Background = Resource("CardBackgroundFillColorDefaultBrush"),
-            BorderBrush = Resource("CardStrokeColorDefaultBrush"),
+            Style = (Style)Application.Current.Resources["SettingCardButtonStyle"],
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
         };

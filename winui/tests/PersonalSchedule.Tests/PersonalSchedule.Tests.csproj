@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="..\..\MyChu.WinUI\Services\AppDataPaths.cs" Link="AppDataPaths.cs" />
     <Compile Include="..\..\MyChu.WinUI\Features\AcademicSchedule\PersonalScheduleRules.cs" Link="PersonalScheduleRules.cs" />
     <Compile Include="..\..\MyChu.WinUI\Features\AcademicSchedule\PersonalScheduleStore.cs" Link="PersonalScheduleStore.cs" />
     <Compile Include="..\..\MyChu.WinUI\Features\AcademicSchedule\ScheduleStore.cs" Link="ScheduleStore.cs" />

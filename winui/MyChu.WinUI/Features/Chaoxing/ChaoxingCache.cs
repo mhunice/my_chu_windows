@@ -1,3 +1,4 @@
+using MyChu_WinUI.Services;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -12,8 +13,7 @@ public sealed class ChaoxingCache
     public static readonly TimeSpan MaxAge = TimeSpan.FromDays(7);
 
     private static readonly string Root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MyCHU", "chaoxing");
+        AppDataPaths.Root, "chaoxing");
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
