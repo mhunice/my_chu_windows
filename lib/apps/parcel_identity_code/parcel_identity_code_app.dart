@@ -11,6 +11,7 @@ final parcelIdentityCodeApp = AppDefinition.action(
     iconCodePoint: Icons.qr_code_2_outlined.codePoint,
     category: AppCategory.life,
     developmentFlag: DevelopmentFlag.none,
+    desktopSupported: false,
     defaultPinned: false,
   ),
   action: _openTaobaoIdentityCode,

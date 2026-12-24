@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MyChu.WinUI (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "MyChu.WinUI (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

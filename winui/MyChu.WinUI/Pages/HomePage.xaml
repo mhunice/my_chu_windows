@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MyChu_WinUI.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <ScrollViewer
+            x:Name="Scroll"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled"
+            SizeChanged="Scroll_SizeChanged">
+            <Grid
+                x:Name="LayoutGrid"
+                Padding="36,28,36,48"
+                ColumnSpacing="24"
+                HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LeftColumn" Width="*" />
+                    <ColumnDefinition x:Name="RightColumn" Width="0" />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="LeftStack" Spacing="24">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="焦点" Style="{StaticResource TitleTextBlockStyle}" />
+                            <TextBlock
+                                x:Name="GreetingText"
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Name="DateLineText"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock
+                                x:Name="WeatherLineText"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Visibility="Collapsed" />
+                            <TextBlock
+                                x:Name="WeekLineText"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Button
+                            x:Name="BellButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Click="BellButton_Click"
+                            AutomationProperties.Name="提醒">
+                            <FontIcon Glyph="&#xE7E7;" FontSize="16" />
+                        </Button>
+                    </Grid>
+
+                    <StackPanel x:Name="FocusSection" Spacing="8" Visibility="Collapsed">
+                        <TextBlock Text="焦点" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <StackPanel x:Name="FocusHost" Spacing="8" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="ScheduleSection" Spacing="8">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="今日课表" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock
+                                x:Name="TodayCountText"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <HyperlinkButton
+                                Grid.Column="2"
+                                Content="打开课表"
+                                Click="ScheduleButton_Click" />
+                        </Grid>
+                        <Border
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="16,12,16,12">
+                            <StackPanel Spacing="8">
+                                <StackPanel x:Name="TodayCoursesHost" Spacing="8" />
+                                <TextBlock
+                                    x:Name="TodayEmptyText"
+                                    Text="今天暂无课程安排"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Visibility="Collapsed" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel x:Name="QuickAccessSection" Spacing="8">
+                        <TextBlock Text="快捷入口" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                        <Grid x:Name="QuickAccessHost" ColumnSpacing="8" RowSpacing="8" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="RightStack" Grid.Column="1" Spacing="24" />
+            </Grid>
+        </ScrollViewer>
+
+        <WebView2 x:Name="SessionCheckWebView" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <WebView2 x:Name="PortalWebView" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <WebView2 x:Name="ExamWebView" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <WebView2 x:Name="TronclassWebView" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <WebView2 x:Name="FocusPortalWebView" Width="1" Height="1" Opacity="0" IsHitTestVisible="False"
+                  HorizontalAlignment="Left" VerticalAlignment="Top" />
+    </Grid>
+</Page>

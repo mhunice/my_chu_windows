@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\MyChu.WinUI\Features\Zhihuishu\ZhihuishuCrypto.cs" Link="ZhihuishuCrypto.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\Zhihuishu\ZhihuishuEndpoints.cs" Link="ZhihuishuEndpoints.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\Zhihuishu\ZhihuishuModels.cs" Link="ZhihuishuModels.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\Zhihuishu\ZhihuishuParser.cs" Link="ZhihuishuParser.cs" />
+  </ItemGroup>
+</Project>

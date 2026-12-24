@@ -2,6 +2,7 @@ import "dart:async";
 
 import "package:flutter/material.dart";
 
+import "../../services/host_capabilities.dart";
 import "../campus_places/campus_places.dart";
 import "layers/layers.dart";
 import "mapbox/mapbox_campus_map_page.dart";
@@ -17,26 +18,45 @@ export "../campus_places/campus_places.dart"
 /// layer types. The concrete renderer is currently the official Mapbox Maps SDK
 /// for Flutter; no business module receives a Mapbox controller.
 class CampusMapCapability {
-  MapboxCampusMapPage createPage({
+  /// The map renderer is the Android-only Mapbox SDK. Desktop rows still show
+  /// the navigation structure, so `createPage`/`openRequest` return a clear
+  /// unsupported page instead of handing a broken engine to the UI.
+  bool get isSupported => HostCapabilities.supportsCampusMap;
+
+  Widget createPage({
     Key? key,
     bool asRootTab = false,
     UnifiedPlaceRequest? destination,
     MapLayerFocusRequest? layerFocus,
     MapLayerRegistry? layerRegistry,
     MapLayerManager? layerManager,
-  }) => MapboxCampusMapPage(
-    key: key,
-    asRootTab: asRootTab,
-    destination: destination,
-    layerFocus: layerFocus,
-    layerRegistry: layerRegistry,
-    layerManager: layerManager,
-  );
+  }) {
+    if (!isSupported) {
+      return UnsupportedCampusMapPage(key: key, asRootTab: asRootTab);
+    }
+    return MapboxCampusMapPage(
+      key: key,
+      asRootTab: asRootTab,
+      destination: destination,
+      layerFocus: layerFocus,
+      layerRegistry: layerRegistry,
+      layerManager: layerManager,
+    );
+  }
 
   Future<void> openRequest(BuildContext context, UnifiedPlaceRequest request) {
+    if (!isSupported) return openUnsupportedPage(context);
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MapboxCampusMapPage(destination: request),
+      ),
+    );
+  }
+
+  Future<void> openUnsupportedPage(BuildContext context) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const UnsupportedCampusMapPage(),
       ),
     );
   }
@@ -58,6 +78,11 @@ class CampusMapCapability {
     if (campusId != null && !definition.supportsCampus(campusId)) {
       return MapLayerOpenResult.unsupportedCampus;
     }
+    if (!isSupported) {
+      if (!context.mounted) return MapLayerOpenResult.openFailed;
+      await openUnsupportedPage(context);
+      return MapLayerOpenResult.openFailed;
+    }
     if (!context.mounted) return MapLayerOpenResult.openFailed;
     unawaited(
       Navigator.of(context).push(
@@ -76,3 +101,46 @@ class CampusMapCapability {
 }
 
 final campusMapCapability = CampusMapCapability();
+
+/// Shown instead of the native renderer on hosts that do not support it.
+class UnsupportedCampusMapPage extends StatelessWidget {
+  final bool asRootTab;
+
+  const UnsupportedCampusMapPage({super.key, this.asRootTab = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: asRootTab ? null : AppBar(title: const Text('校园地图')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.map_outlined, size: 64, color: colors.primary),
+                const SizedBox(height: 20),
+                Text(
+                  '当前平台暂不支持校园地图',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '地图依赖 Android 端的 Mapbox 渲染组件。教务、课表等其它功能不受影响。',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

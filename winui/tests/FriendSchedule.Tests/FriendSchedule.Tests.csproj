@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\MyChu.WinUI\Features\FriendSchedule\FriendScheduleFormat.cs" Link="FriendScheduleFormat.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\FriendSchedule\FriendScheduleValidator.cs" Link="FriendScheduleValidator.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\FriendSchedule\FriendScheduleTransferCipher.cs" Link="FriendScheduleTransferCipher.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\FriendSchedule\FriendScheduleTransferService.cs" Link="FriendScheduleTransferService.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\FriendSchedule\FriendScheduleShareIdentity.cs" Link="FriendScheduleShareIdentity.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\FriendSchedule\FriendScheduleStore.cs" Link="FriendScheduleStore.cs" />
+  </ItemGroup>
+</Project>

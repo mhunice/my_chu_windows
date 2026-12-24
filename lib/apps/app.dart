@@ -41,6 +41,10 @@ class AppMetadata {
   final bool showInNavigation;
   final String? navigationLabel;
   final DevelopmentFlag developmentFlag;
+  /// Whether this app is useful on the desktop host. Phone-only capabilities
+  /// (classic/BLE sockets, Taobao pickup-code flows) set this to false so the
+  /// Windows/Linux catalog never offers a dead end.
+  final bool desktopSupported;
   // ignore: non_constant_identifier_names
   final String? BETA_DES;
 
@@ -55,6 +59,7 @@ class AppMetadata {
     this.showInNavigation = false,
     this.navigationLabel,
     this.developmentFlag = DevelopmentFlag.dev,
+    this.desktopSupported = true,
     // ignore: non_constant_identifier_names
     this.BETA_DES,
   });

@@ -1,0 +1,6 @@
+# Build outputs
+bin/
+obj/
+
+# Local packaging artifacts and signing material
+dist/

@@ -400,6 +400,8 @@ class RemoteFeaturePolicyService {
         return FeaturePlatform.android;
       case HostPlatform.web:
         return FeaturePlatform.web;
+      case HostPlatform.windows:
+      case HostPlatform.linux:
       case HostPlatform.other:
         return FeaturePlatform.other;
     }
@@ -430,6 +432,8 @@ Future<FeaturePolicyContext> loadHostFeaturePolicyContext() async {
     platform: switch (platform) {
       HostPlatform.android => FeaturePlatform.android,
       HostPlatform.web => FeaturePlatform.web,
+      HostPlatform.windows ||
+      HostPlatform.linux ||
       HostPlatform.other => FeaturePlatform.other,
     },
     appVersion: valid,

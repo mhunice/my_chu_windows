@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MyChu_WinUI.Features.AcademicGrades.GradesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Background="{ThemeResource LayerFillColorDefaultBrush}"
+    mc:Ignorable="d">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Padding="28,20,28,10" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="2">
+                <TextBlock Text="成绩" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock
+                    x:Name="StatisticsText"
+                    Text="从教务系统静默读取"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Click="RefreshButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                    <TextBlock Text="刷新成绩" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <ScrollViewer
+                x:Name="ContentScroll"
+                VerticalScrollBarVisibility="Auto"
+                HorizontalScrollBarVisibility="Disabled">
+                <StackPanel
+                    x:Name="ContentHost"
+                    Padding="28,0,28,20"
+                    Spacing="12">
+
+                    <Border
+                        x:Name="EnrollmentCard"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16">
+                        <StackPanel Spacing="12">
+                            <TextBlock
+                                Text="在校总览"
+                                FontSize="16"
+                                FontWeight="SemiBold" />
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="5*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="4*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock
+                                        Text="平均绩点"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock
+                                        x:Name="AverageGpaText"
+                                        Text="—"
+                                        FontSize="40"
+                                        FontWeight="Bold"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                </StackPanel>
+                                <Border
+                                    Grid.Column="1"
+                                    Width="1"
+                                    Height="72"
+                                    Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            Text="总学分"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock
+                                            x:Name="CreditsText"
+                                            Text="—"
+                                            FontSize="18"
+                                            FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <Border
+                                        Height="1"
+                                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                    <StackPanel>
+                                        <TextBlock
+                                            Text="课程数"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock
+                                            x:Name="CourseCountText"
+                                            Text="—"
+                                            FontSize="18"
+                                            FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border
+                        x:Name="TermOverviewCard"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16"
+                        Visibility="Collapsed">
+                        <StackPanel Spacing="12">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Text="学期"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <ComboBox
+                                    x:Name="TermPicker"
+                                    Grid.Column="1"
+                                    MinWidth="200"
+                                    SelectionChanged="TermPicker_SelectionChanged" />
+                            </Grid>
+                            <StackPanel
+                                x:Name="TermOverviewSummary"
+                                Spacing="12"
+                                Visibility="Collapsed">
+                                <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock
+                                            x:Name="TermAverageGpaText"
+                                            Text="—"
+                                            FontSize="20"
+                                            FontWeight="Bold"
+                                            HorizontalAlignment="Center" />
+                                        <TextBlock Text="平均绩点" FontSize="12" Opacity="0.65" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                        <TextBlock
+                                            x:Name="TermWeightedGpaText"
+                                            Text="—"
+                                            FontSize="20"
+                                            FontWeight="Bold"
+                                            HorizontalAlignment="Center" />
+                                        <TextBlock Text="加权绩点" FontSize="12" Opacity="0.65" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                        <TextBlock
+                                            x:Name="TermCreditsText"
+                                            Text="—"
+                                            FontSize="20"
+                                            FontWeight="Bold"
+                                            HorizontalAlignment="Center" />
+                                        <TextBlock Text="学分" FontSize="12" Opacity="0.65" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock
+                                    Text="加权绩点按主修课程学分计算，已排除科学探索与技术创新、社会科学与公共责任、经典阅读与写作沟通三类课程"
+                                    FontSize="12"
+                                    TextWrapping="Wrap"
+                                    Opacity="0.65" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel x:Name="SectionsHost" Spacing="12" />
+
+                    <TextBlock
+                        x:Name="StatisticsFooterText"
+                        FontSize="12"
+                        Opacity="0.65"
+                        TextWrapping="Wrap"
+                        Visibility="Collapsed" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel
+                x:Name="EmptyPanel"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="10"
+                Visibility="Collapsed">
+                <FontIcon Glyph="&#xE8A1;" FontSize="44" />
+                <TextBlock x:Name="EmptyTitleText" Text="暂无成绩数据" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock
+                    x:Name="EmptyDetailText"
+                    Text="成绩页会复用统一身份会话，不需要再次登录。"
+                    TextWrapping="Wrap"
+                    TextAlignment="Center"
+                    MaxWidth="480"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <WebView2
+                x:Name="FetchWebView"
+                Width="1"
+                Height="1"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False"
+                Opacity="0" />
+        </Grid>
+    </Grid>
+</Page>

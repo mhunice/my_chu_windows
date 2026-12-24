@@ -7,6 +7,7 @@ import '../capabilities/east8_time.dart';
 import '../capabilities/typed/bridge_mode.dart';
 import '../capabilities/typed/temporal_bridge.dart';
 import '../capabilities/typed/typed_bridge.g.dart';
+import 'host_platform.dart';
 
 /// Publishes a local revision whenever the wall clock, date or timezone changes.
 ///
@@ -56,6 +57,9 @@ class TemporalChangeService with WidgetsBindingObserver {
   /// listener here.
   static Future<void> _startTypedBridge() async {
     if (temporalBridgeMode != TypedBridgeMode.typed) return;
+    // The typed Pigeon bridge is provided by the Android host only. Desktop
+    // hosts keep the wall-clock and midnight-timer fallback.
+    if (!HostPlatform.current.isAndroid) return;
     final bridge = debugTypedBridge ?? (_typedBridge ??= TemporalTypedBridge());
     _typedBridge = bridge;
     await bridge.start(_applyNativeChange);

@@ -1,0 +1,292 @@
+namespace MyChu_WinUI.Features.FitnessTest;
+
+// Generated from lib/apps/fitness_test/fitness_test_standard.dart.
+// Do not edit values by hand; the Dart tables are the source of truth.
+internal sealed record FitnessScoreRow(int Score, double LowerGrade, double UpperGrade);
+
+internal static class FitnessTables
+{
+    public static readonly FitnessScoreRow[] MaleVitalCapacity =
+    [
+        new(100, 5040, 5140),
+        new(95, 4920, 5020),
+        new(90, 4800, 4900),
+        new(85, 4550, 4650),
+        new(80, 4300, 4400),
+        new(78, 4180, 4280),
+        new(76, 4060, 4160),
+        new(74, 3940, 4040),
+        new(72, 3820, 3920),
+        new(70, 3700, 3800),
+        new(68, 3580, 3680),
+        new(66, 3460, 3560),
+        new(64, 3340, 3440),
+        new(62, 3220, 3320),
+        new(60, 3100, 3200),
+        new(50, 2940, 3030),
+        new(40, 2780, 2860),
+        new(30, 2620, 2690),
+        new(20, 2460, 2520),
+        new(10, 2300, 2350),
+    ];
+
+    public static readonly FitnessScoreRow[] FemaleVitalCapacity =
+    [
+        new(100, 3400, 3450),
+        new(95, 3350, 3400),
+        new(90, 3300, 3350),
+        new(85, 3150, 3200),
+        new(80, 3000, 3050),
+        new(78, 2900, 2950),
+        new(76, 2800, 2850),
+        new(74, 2700, 2750),
+        new(72, 2600, 2650),
+        new(70, 2500, 2550),
+        new(68, 2400, 2450),
+        new(66, 2300, 2350),
+        new(64, 2200, 2250),
+        new(62, 2100, 2150),
+        new(60, 2000, 2050),
+        new(50, 1960, 2010),
+        new(40, 1920, 1970),
+        new(30, 1880, 1930),
+        new(20, 1840, 1890),
+        new(10, 1800, 1850),
+    ];
+
+    public static readonly FitnessScoreRow[] MaleSprint50m =
+    [
+        new(100, 6.7, 6.6),
+        new(95, 6.8, 6.7),
+        new(90, 6.9, 6.8),
+        new(85, 7, 6.9),
+        new(80, 7.1, 7),
+        new(78, 7.3, 7.2),
+        new(76, 7.5, 7.4),
+        new(74, 7.7, 7.6),
+        new(72, 7.9, 7.8),
+        new(70, 8.1, 8),
+        new(68, 8.3, 8.2),
+        new(66, 8.5, 8.4),
+        new(64, 8.7, 8.6),
+        new(62, 8.9, 8.8),
+        new(60, 9.1, 9),
+        new(50, 9.3, 9.2),
+        new(40, 9.5, 9.4),
+        new(30, 9.7, 9.6),
+        new(20, 9.9, 9.8),
+        new(10, 10.1, 10),
+    ];
+
+    public static readonly FitnessScoreRow[] FemaleSprint50m =
+    [
+        new(100, 7.5, 7.4),
+        new(95, 7.6, 7.5),
+        new(90, 7.7, 7.6),
+        new(85, 8, 7.9),
+        new(80, 8.3, 8.2),
+        new(78, 8.5, 8.4),
+        new(76, 8.7, 8.6),
+        new(74, 8.9, 8.8),
+        new(72, 9.1, 9),
+        new(70, 9.3, 9.2),
+        new(68, 9.5, 9.4),
+        new(66, 9.7, 9.6),
+        new(64, 9.9, 9.8),
+        new(62, 10.1, 10),
+        new(60, 10.3, 10.2),
+        new(50, 10.5, 10.4),
+        new(40, 10.7, 10.6),
+        new(30, 10.9, 10.8),
+        new(20, 11.1, 11),
+        new(10, 11.3, 11.2),
+    ];
+
+    public static readonly FitnessScoreRow[] MaleSitAndReach =
+    [
+        new(100, 24.9, 25.1),
+        new(95, 23.1, 23.3),
+        new(90, 21.3, 21.5),
+        new(85, 19.5, 19.9),
+        new(80, 17.7, 18.2),
+        new(78, 16.3, 16.8),
+        new(76, 14.9, 15.4),
+        new(74, 13.5, 14),
+        new(72, 12.1, 12.6),
+        new(70, 10.7, 11.2),
+        new(68, 9.3, 9.8),
+        new(66, 7.9, 8.4),
+        new(64, 6.5, 7),
+        new(62, 5.1, 5.6),
+        new(60, 3.7, 4.2),
+        new(50, 2.7, 3.2),
+        new(40, 1.7, 2.2),
+        new(30, 0.7, 1.2),
+        new(20, -0.3, 0.2),
+        new(10, -1.3, -0.8),
+    ];
+
+    public static readonly FitnessScoreRow[] FemaleSitAndReach =
+    [
+        new(100, 25.8, 26.3),
+        new(95, 24, 24.4),
+        new(90, 22.2, 22.4),
+        new(85, 20.6, 21),
+        new(80, 19, 19.5),
+        new(78, 17.7, 18.2),
+        new(76, 16.4, 16.9),
+        new(74, 15.1, 15.6),
+        new(72, 13.8, 14.3),
+        new(70, 12.5, 13),
+        new(68, 11.2, 11.7),
+        new(66, 9.9, 10.4),
+        new(64, 8.6, 9.1),
+        new(62, 7.3, 7.8),
+        new(60, 6, 6.5),
+        new(50, 5.2, 5.7),
+        new(40, 4.4, 4.9),
+        new(30, 3.6, 4.1),
+        new(20, 2.8, 3.3),
+        new(10, 2, 2.5),
+    ];
+
+    public static readonly FitnessScoreRow[] MaleStandingJump =
+    [
+        new(100, 273, 275),
+        new(95, 268, 270),
+        new(90, 263, 265),
+        new(85, 256, 258),
+        new(80, 248, 250),
+        new(78, 244, 246),
+        new(76, 240, 242),
+        new(74, 236, 238),
+        new(72, 232, 234),
+        new(70, 228, 230),
+        new(68, 224, 226),
+        new(66, 220, 222),
+        new(64, 216, 218),
+        new(62, 212, 214),
+        new(60, 208, 210),
+        new(50, 203, 205),
+        new(40, 198, 200),
+        new(30, 193, 195),
+        new(20, 188, 190),
+        new(10, 183, 185),
+    ];
+
+    public static readonly FitnessScoreRow[] FemaleStandingJump =
+    [
+        new(100, 207, 208),
+        new(95, 201, 202),
+        new(90, 195, 196),
+        new(85, 188, 189),
+        new(80, 181, 182),
+        new(78, 178, 179),
+        new(76, 175, 176),
+        new(74, 172, 173),
+        new(72, 169, 170),
+        new(70, 166, 167),
+        new(68, 163, 164),
+        new(66, 160, 161),
+        new(64, 157, 158),
+        new(62, 154, 155),
+        new(60, 151, 152),
+        new(50, 146, 147),
+        new(40, 141, 142),
+        new(30, 136, 137),
+        new(20, 131, 132),
+        new(10, 126, 127),
+    ];
+
+    public static readonly FitnessScoreRow[] MaleUpperStrength =
+    [
+        new(100, 19, 20),
+        new(95, 18, 19),
+        new(90, 17, 18),
+        new(85, 16, 17),
+        new(80, 15, 16),
+        new(76, 14, 15),
+        new(72, 13, 14),
+        new(68, 12, 13),
+        new(64, 11, 12),
+        new(60, 10, 11),
+        new(50, 9, 10),
+        new(40, 8, 9),
+        new(30, 7, 8),
+        new(20, 6, 7),
+        new(10, 5, 6),
+    ];
+
+    public static readonly FitnessScoreRow[] FemaleUpperStrength =
+    [
+        new(100, 56, 57),
+        new(95, 54, 55),
+        new(90, 52, 53),
+        new(85, 49, 50),
+        new(80, 46, 47),
+        new(78, 44, 45),
+        new(76, 42, 43),
+        new(74, 40, 41),
+        new(72, 38, 39),
+        new(70, 36, 37),
+        new(68, 34, 35),
+        new(66, 32, 33),
+        new(64, 30, 31),
+        new(62, 28, 29),
+        new(60, 26, 27),
+        new(50, 24, 25),
+        new(40, 22, 23),
+        new(30, 20, 21),
+        new(20, 18, 19),
+        new(10, 16, 17),
+    ];
+
+    public static readonly FitnessScoreRow[] MaleEnduranceRun =
+    [
+        new(100, 197, 195),
+        new(95, 202, 200),
+        new(90, 207, 205),
+        new(85, 214, 212),
+        new(80, 222, 220),
+        new(78, 227, 225),
+        new(76, 232, 230),
+        new(74, 237, 235),
+        new(72, 242, 240),
+        new(70, 247, 245),
+        new(68, 252, 250),
+        new(66, 257, 255),
+        new(64, 262, 260),
+        new(62, 267, 265),
+        new(60, 272, 270),
+        new(50, 292, 290),
+        new(40, 312, 310),
+        new(30, 332, 330),
+        new(20, 352, 350),
+        new(10, 372, 370),
+    ];
+
+    public static readonly FitnessScoreRow[] FemaleEnduranceRun =
+    [
+        new(100, 198, 196),
+        new(95, 204, 202),
+        new(90, 210, 208),
+        new(85, 217, 215),
+        new(80, 224, 222),
+        new(78, 229, 227),
+        new(76, 234, 232),
+        new(74, 239, 237),
+        new(72, 244, 242),
+        new(70, 249, 247),
+        new(68, 254, 252),
+        new(66, 259, 257),
+        new(64, 264, 262),
+        new(62, 269, 267),
+        new(60, 274, 272),
+        new(50, 284, 282),
+        new(40, 294, 292),
+        new(30, 304, 302),
+        new(20, 314, 312),
+        new(10, 324, 322),
+    ];
+
+}

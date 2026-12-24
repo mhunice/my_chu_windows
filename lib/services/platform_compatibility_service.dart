@@ -29,6 +29,9 @@ class PlatformCompatibilityService {
     return hostPlatformOverride ?? HostPlatform.current;
   }
 
+  /// The normalized host identity, including test overrides.
+  static HostPlatform get hostPlatform => _hostPlatform;
+
   static bool get isAndroid => _hostPlatform == HostPlatform.android;
 
   static Future<ExactAlarmStatus> exactAlarmStatus() async {

@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyCHU 校园地图</title>
+  <link rel="stylesheet" href="leaflet/leaflet.css" />
+  <style>
+    html, body, #map { height: 100%; margin: 0; padding: 0; }
+    body { background: #e9eef5; }
+    .leaflet-container { font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+    .leaflet-popup-content { font-size: 13px; }
+    .indoor-room-label {
+      background: transparent; border: 0; box-shadow: none;
+      font-size: 10px; font-weight: 600; color: #263442;
+      text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 2px #fff;
+      white-space: nowrap; pointer-events: none;
+    }
+    .indoor-room-label .leaflet-tooltip-tip { display: none; }
+    .indoor-facility-label {
+      background: transparent; border: 0; box-shadow: none;
+      font-size: 9px; color: #344451;
+      text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+      white-space: nowrap; pointer-events: none;
+    }
+    .indoor-panel {
+      position: absolute; left: 12px; bottom: 24px; z-index: 900;
+      background: rgba(255,255,255,0.96); border: 1px solid #c9d2dd;
+      border-radius: 8px; padding: 8px 10px; display: none;
+      font-size: 12px; color: #1f2a37; max-width: 260px;
+    }
+    .indoor-panel.visible { display: block; }
+    .indoor-panel .title { font-weight: 700; margin-bottom: 4px; }
+    .indoor-panel .floors { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .indoor-panel .floor-button {
+      min-width: 30px; padding: 3px 6px; border: 1px solid #9fb3c8;
+      background: #fff; border-radius: 5px; cursor: pointer; font-size: 12px;
+    }
+    .indoor-panel .floor-button.active { background: #d9eaf7; border-color: #145da0; font-weight: 700; }
+    .indoor-panel .exit-button {
+      width: 100%; padding: 4px 6px; border: 1px solid #9fb3c8;
+      background: #f4f6f9; border-radius: 5px; cursor: pointer; font-size: 12px;
+    }
+    .indoor-panel .selected { margin-top: 6px; color: #145da0; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="indoorPanel" class="indoor-panel"></div>
+  <script src="leaflet/leaflet.js"></script>
+  <script>
+    (function () {
+      // ---- Indoor building folders (mirrors Flutter CampusIndoorMapRepository) ----
+      var INDOOR_BUILDINGS = {
+        'weishui.osm.way.831073210': 'wh1',
+        'weishui.osm.way.440689410': 'wm2',
+        'weishui.osm.way.1234004782': 'wx2',
+        'weishui.osm.way.1234004781': 'wx3'
+      };
+
+      var map = null;
+      var layers = null;
+      var currentCampus = null;
+      var places = [];
+      var classrooms = [];
+      var campusCache = null;
+      var jsonCache = {};
+      var campusDataCache = {};
+      var indoorCache = {};
+      var indoorLayer = null;
+      var indoorState = null;
+      var codeRulesDocument = null;
+
+      function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function (ch) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+      }
+
+      function normalizePath(value) {
+        return String(value || '').replace(/^assets\/maps\//, '');
+      }
+
+      function loadJsonSync(path) {
+        if (jsonCache[path]) return jsonCache[path];
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', path, false);
+        xhr.send(null);
+        if (xhr.status !== 200 && xhr.status !== 0) {
+          throw new Error('HTTP ' + xhr.status + ': ' + path);
+        }
+        var data = JSON.parse(xhr.responseText);
+        jsonCache[path] = data;
+        return data;
+      }
+
+      function getCampuses() {
+        if (!campusCache) {
+          var data = loadJsonSync('campuses.json');
+          campusCache = (data.campuses || []).filter(function (campus) {
+            return campus.enabled !== false;
+          });
+        }
+        return campusCache;
+      }
+
+      function loadCampusData(campusId) {
+        if (campusDataCache[campusId]) return campusDataCache[campusId];
+        var campuses = getCampuses();
+        var campus = campuses.find(function (item) { return item.campus_id === campusId; });
+        if (!campus) return null;
+        var placeData = loadJsonSync(normalizePath(campus.places_path));
+        var entry = {
+          campus: campus,
+          places: (placeData.places || []).filter(function (place) {
+            return place && place.name;
+          }),
+          classrooms: placeData.classrooms || []
+        };
+        campusDataCache[campusId] = entry;
+        return entry;
+      }
+
+      function colorFor(place) {
+        switch (place.layer_category) {
+          case 'building': return '#2f6fed';
+          case 'sport': return '#22a06b';
+          case 'poi': return '#c2410c';
+          case 'green': return '#2f855a';
+          case 'road': return '#64748b';
+          default: return '#6b7280';
+        }
+      }
+
+      function toLatLng(coordinate) {
+        return [coordinate[1], coordinate[0]];
+      }
+
+      function polygonLatLngs(geometry) {
+        if (!geometry || !geometry.length) return [];
+        if (typeof geometry[0][0] === 'number') {
+          return geometry.map(toLatLng);
+        }
+        return geometry.map(function (ring) { return ring.map(toLatLng); });
+      }
+
+      function pointInRing(point, ring) {
+        var inside = false;
+        for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          var xi = ring[i][0], yi = ring[i][1];
+          var xj = ring[j][0], yj = ring[j][1];
+          var intersect = ((yi > point[1]) !== (yj > point[1])) &&
+            (point[0] < (xj - xi) * (point[1] - yi) / (yj - yi) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function placeContains(place, coordinate) {
+        if (!place || place.geometry_type !== 'polygon' || !place.geometry || !place.geometry.length) return false;
+        if (typeof place.geometry[0][0] === 'number') return pointInRing(coordinate, place.geometry);
+        return pointInRing(coordinate, place.geometry[0]);
+      }
+
+      // ---- Outdoor rendering ----
+      function renderOutdoor(data) {
+        if (!map) {
+          map = L.map('map', { zoomControl: true, attributionControl: true, minZoom: 12, maxZoom: 22 });
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 22,
+            attribution: '&copy; OpenStreetMap contributors'
+          }).addTo(map);
+        }
+        if (layers) map.removeLayer(layers);
+        layers = L.layerGroup().addTo(map);
+        places = data.places;
+        classrooms = data.classrooms || [];
+
+        var campus = data.campus;
+        var center = campus.initial_center || [108.89754, 34.37162];
+        map.setView([center[1], center[0]], campus.initial_zoom || 16);
+
+        try {
+          var boundary = loadJsonSync(normalizePath(campus.boundary_path));
+          L.geoJSON(boundary, { style: { color: '#2563eb', weight: 2, fillOpacity: 0.04 } }).addTo(layers);
+        } catch (error) { }
+
+        for (var i = 0; i < places.length; i++) {
+          var place = places[i];
+          var coordinate = place.display_coordinate;
+          if (!coordinate) continue;
+          var layer;
+          if (place.geometry_type === 'polygon' && place.geometry && place.geometry.length) {
+            layer = L.polygon(polygonLatLngs(place.geometry), {
+              color: colorFor(place),
+              weight: 1,
+              fillOpacity: 0.12
+            });
+            layer.bindTooltip(escapeHtml(place.name), { direction: 'center', className: 'indoor-facility-label' });
+          } else {
+            layer = L.circleMarker(toLatLng(coordinate), {
+              radius: 4,
+              color: colorFor(place),
+              weight: 1,
+              fillOpacity: 0.9
+            });
+            layer.bindTooltip(escapeHtml(place.name), { direction: 'top', offset: [0, -4] });
+          }
+          layer.__mychuPlace = place;
+          layer.__mychuName = [
+            place.name,
+            (place.aliases || []).join(' '),
+            (place.external_codes || []).join(' '),
+            place.type || '',
+            place.layer_category || ''
+          ].join(' ').toLowerCase();
+          layer.on('click', (function (target) {
+            return function () {
+              if (INDOOR_BUILDINGS[target.place_id]) {
+                enterIndoor(target.place_id);
+              } else {
+                target.openPopup();
+              }
+            };
+          })(place));
+          if (place.name) {
+            layer.bindPopup('<strong>' + escapeHtml(place.name) + '</strong><br>' +
+              escapeHtml(place.layer_category || place.type || ''));
+          }
+          layer.addTo(layers);
+        }
+      }
+
+      function loadCampus(campusId, skipFit) {
+        var data = loadCampusData(campusId);
+        if (!data) return false;
+        currentCampus = data.campus;
+        if (indoorState) exitIndoor();
+        renderOutdoor(data);
+        if (!skipFit) {
+          var center = currentCampus.initial_center || [108.89754, 34.37162];
+          map.setView([center[1], center[0]], currentCampus.initial_zoom || 16);
+        }
+        return true;
+      }
+
+      // ---- Indoor ----
+      function getIndoor(folder) {
+        if (indoorCache[folder]) return indoorCache[folder];
+        var base = 'indoor/' + folder + '/';
+        var manifest = loadJsonSync(base + 'indoor_building_manifest.json');
+        var geo = loadJsonSync(base + manifest.runtimeGeometry.bundledGeoJson);
+        indoorCache[folder] = { folder: folder, manifest: manifest, geojson: geo };
+        return indoorCache[folder];
+      }
+
+      function featureBounds(feature) {
+        var bounds = null;
+        var geometry = feature.geometry || {};
+        var coordinates = geometry.coordinates || [];
+        function include(value) {
+          if (!value) return;
+          if (typeof value[0] === 'number' && typeof value[1] === 'number') {
+            if (!bounds) bounds = L.latLngBounds(toLatLng(value), toLatLng(value));
+            else bounds.extend(toLatLng(value));
+            return;
+          }
+          for (var i = 0; i < value.length; i++) include(value[i]);
+        }
+        include(coordinates);
+        return bounds;
+      }
+
+      function addIndoorFeature(feature, style, onRoomClick) {
+        var layer;
+        var geometry = feature.geometry || {};
+        if (geometry.type === 'Polygon' || geometry.type === 'MultiPolygon') {
+          layer = L.geoJSON(feature, {
+            style: style,
+            interactive: !!onRoomClick
+          });
+        } else if (geometry.type === 'LineString' || geometry.type === 'MultiLineString') {
+          layer = L.geoJSON(feature, { style: style, interactive: false });
+        } else {
+          return null;
+        }
+        if (onRoomClick) layer.on('click', onRoomClick);
+        layer.addTo(indoorLayer);
+        return layer;
+      }
+
+      function renderIndoor() {
+        if (!indoorState || !map) return;
+        if (indoorLayer) map.removeLayer(indoorLayer);
+        indoorLayer = L.layerGroup().addTo(map);
+        var manifest = indoorState.manifest;
+        var floor = indoorState.floor;
+        var selectedSpace = indoorState.selectedSpaceId;
+        var features = indoorState.geojson.features || [];
+
+        for (var i = 0; i < features.length; i++) {
+          var feature = features[i];
+          var p = feature.properties || {};
+          if (p.floor !== floor) continue;
+          var cls = p.render_class;
+          if (cls === 'floor_shell') {
+            addIndoorFeature(feature, { color: '#7d8792', weight: 1, fillColor: '#e7e9ed', fillOpacity: 0.9 });
+          } else if (cls === 'void') {
+            addIndoorFeature(feature, { color: '#d4d8de', weight: 1, fillColor: '#ffffff', fillOpacity: 0.95 });
+          } else if (cls === 'corridor') {
+            addIndoorFeature(feature, { color: '#ddd6c8', weight: 1, fillColor: '#f4f0e6', fillOpacity: 0.9 });
+          } else if (cls === 'room') {
+            (function (spaceId, roomCode, name) {
+              var layer = addIndoorFeature(feature, {
+                color: '#7895ac', weight: 1, fillColor: '#d9eaf7', fillOpacity: 0.95
+              }, function () { selectIndoorRoom(spaceId, roomCode, name); });
+              if (layer) layer.bindTooltip(escapeHtml(roomCode || name || ''), {
+                permanent: true, direction: 'center', className: 'indoor-room-label'
+              });
+            })(p.indoor_space_id || '', p.room_code || '', p.name || '');
+          } else if (cls === 'facility') {
+            var fills = {
+              restroom_male: '#ddeaf5', restroom_female: '#f4e2ea',
+              restroom_accessible: '#e4efe5', restroom: '#e9ebed', stair: '#e5e3dc'
+            };
+            var outlines = {
+              restroom_male: '#718ca2', restroom_female: '#a8758c',
+              restroom_accessible: '#718a73', restroom: '#7a858c', stair: '#77786f'
+            };
+            var layer = addIndoorFeature(feature, {
+              color: outlines[p.space_type] || '#7a858c',
+              weight: 1,
+              fillColor: fills[p.space_type] || '#ffffff',
+              fillOpacity: 0.9
+            });
+            if (layer && p.facility_label) layer.bindTooltip(escapeHtml(p.facility_label), {
+              permanent: true, direction: 'center', className: 'indoor-facility-label'
+            });
+          } else if (cls === 'facility_detail') {
+            addIndoorFeature(feature, { color: '#686b65', weight: 1.25, fill: false });
+          } else if (cls === 'wall') {
+            addIndoorFeature(feature, { color: '#626c76', weight: 1.5, fill: false });
+          }
+        }
+
+        if (selectedSpace) {
+          for (var j = 0; j < features.length; j++) {
+            var selectedFeature = features[j];
+            var sp = selectedFeature.properties || {};
+            if (sp.floor !== floor || sp.indoor_space_id !== selectedSpace) continue;
+            addIndoorFeature(selectedFeature, {
+              color: '#145da0', weight: 2, fillColor: '#ffc857', fillOpacity: 0.65
+            });
+          }
+        }
+
+        var selectedFeatureElement = null;
+        if (selectedSpace) {
+          for (var k = 0; k < features.length; k++) {
+            if ((features[k].properties || {}).indoor_space_id === selectedSpace &&
+                (features[k].properties || {}).floor === floor) {
+              selectedFeatureElement = features[k];
+              break;
+            }
+          }
+        }
+        if (selectedFeatureElement) {
+          var selectedBounds = featureBounds(selectedFeatureElement);
+          if (selectedBounds && selectedBounds.isValid()) {
+            map.fitBounds(selectedBounds, { padding: [60, 60], maxZoom: 21 });
+          }
+        } else if (manifest.bounds) {
+          map.fitBounds([[manifest.bounds.south, manifest.bounds.west], [manifest.bounds.north, manifest.bounds.east]],
+            { padding: [40, 40] });
+        }
+      }
+
+      function renderIndoorPanel() {
+        var panel = document.getElementById('indoorPanel');
+        if (!indoorState) { panel.className = 'indoor-panel'; panel.innerHTML = ''; return; }
+        var manifest = indoorState.manifest;
+        var html = '<div class="title">' + escapeHtml(manifest.displayName) + ' · ' + indoorState.floor + ' 层</div>';
+        html += '<div class="floors">';
+        for (var i = 0; i < manifest.floors.length; i++) {
+          var floor = manifest.floors[i];
+          html += '<button class="floor-button' + (floor === indoorState.floor ? ' active' : '') +
+            '" data-floor="' + floor + '">' + floor + 'F</button>';
+        }
+        html += '</div>';
+        html += '<button class="exit-button">退出室内地图</button>';
+        if (indoorState.selectedName) {
+          html += '<div class="selected">' + escapeHtml(indoorState.selectedName) + '</div>';
+        }
+        panel.innerHTML = html;
+        panel.className = 'indoor-panel visible';
+        var buttons = panel.querySelectorAll('.floor-button');
+        for (var b = 0; b < buttons.length; b++) {
+          buttons[b].addEventListener('click', (function (targetFloor) {
+            return function () {
+              if (!indoorState) return;
+              indoorState.floor = Number(targetFloor);
+              indoorState.selectedSpaceId = null;
+              indoorState.selectedName = '';
+              renderIndoor();
+              renderIndoorPanel();
+            };
+          })(buttons[b].getAttribute('data-floor')));
+        }
+        var exitButton = panel.querySelector('.exit-button');
+        if (exitButton) exitButton.addEventListener('click', function () { exitIndoor(); });
+      }
+
+      function enterIndoor(buildingPlaceId, floor, selectedSpaceId, selectedName, skipRender) {
+        var folder = INDOOR_BUILDINGS[buildingPlaceId];
+        if (!folder) return false;
+        var data;
+        try { data = getIndoor(folder); } catch (error) { return false; }
+        var manifest = data.manifest;
+        if (currentCampus && manifest.campusId !== currentCampus.campus_id) return false;
+        var activeFloor = floor;
+        if (activeFloor == null || manifest.floors.indexOf(activeFloor) < 0) activeFloor = manifest.defaultFloor;
+        indoorState = {
+          buildingPlaceId: buildingPlaceId,
+          manifest: manifest,
+          geojson: data.geojson,
+          floor: activeFloor,
+          selectedSpaceId: selectedSpaceId || null,
+          selectedName: selectedName || ''
+        };
+        if (!skipRender) renderIndoor();
+        renderIndoorPanel();
+        return true;
+      }
+
+      function exitIndoor() {
+        indoorState = null;
+        if (indoorLayer) { map.removeLayer(indoorLayer); indoorLayer = null; }
+        renderIndoorPanel();
+      }
+
+      function selectIndoorRoom(spaceId, roomCode, name) {
+        if (!indoorState) return;
+        indoorState.selectedSpaceId = spaceId;
+        indoorState.selectedName = (roomCode || name || spaceId) +
+          (roomCode && name && roomCode !== name ? ' · ' + name : '');
+        renderIndoor();
+        renderIndoorPanel();
+      }
+
+      // ---- Resolution of free text like "谭二龙 星期二 5-6 [1-8] *WM1101*" ----
+      function normalizeText(value) {
+        var s = String(value || '').trim();
+        s = s.replace(/\uFF01-\uFF5E/g, function (ch) {
+          return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+        });
+        return s.replace(/\s+/g, ' ').trim().toLowerCase();
+      }
+
+      function compactCode(value) {
+        return normalizeText(value).replace(/[\s_-]+/g, '');
+      }
+
+      function extractCodeCandidates(value) {
+        var regex = /(?<![A-Za-z0-9])([A-Za-z]{1,8}(?:[\s_-]*\d){1,10})(?![A-Za-z0-9])/g;
+        var result = [];
+        var match;
+        while ((match = regex.exec(normalizeText(value))) !== null) {
+          var compact = compactCode(match[1]);
+          if (compact && result.indexOf(compact) < 0) result.push(compact);
+        }
+        return result;
+      }
+
+      function findClassroomByCode(code) {
+        var campuses = getCampuses();
+        for (var i = 0; i < campuses.length; i++) {
+          var data = loadCampusData(campuses[i].campus_id);
+          if (!data) continue;
+          for (var j = 0; j < data.classrooms.length; j++) {
+            var classroom = data.classrooms[j];
+            if (String(classroom.classroom_id || '').toLowerCase() === code) return classroom;
+          }
+        }
+        return null;
+      }
+
+      function findPlaceByCode(code) {
+        var campuses = getCampuses();
+        var hits = [];
+        for (var i = 0; i < campuses.length; i++) {
+          var data = loadCampusData(campuses[i].campus_id);
+          if (!data) continue;
+          for (var j = 0; j < data.places.length; j++) {
+            var place = data.places[j];
+            var codes = place.external_codes || [];
+            for (var c = 0; c < codes.length; c++) {
+              if (compactCode(codes[c]) === code) { hits.push({ campusId: campuses[i].campus_id, place: place }); break; }
+            }
+          }
+        }
+        return hits;
+      }
+
+      function findPlaceByText(text) {
+        var campuses = getCampuses();
+        var currentId = currentCampus ? currentCampus.campus_id : null;
+        var nameHits = [];
+        var aliasHits = [];
+        var keywordHits = [];
+        var order = campuses.slice().sort(function (a, b) {
+          return (a.campus_id === currentId ? -1 : 0) - (b.campus_id === currentId ? -1 : 0);
+        });
+        for (var i = 0; i < order.length; i++) {
+          var data = loadCampaignSafe(order[i].campus_id);
+          if (!data) continue;
+          for (var j = 0; j < data.places.length; j++) {
+            var place = data.places[j];
+            var normName = normalizeText(place.name);
+            if (normName === text) { nameHits.push({ campusId: order[i].campus_id, place: place }); continue; }
+            var aliases = place.aliases || [];
+            var aliasMatched = false;
+            for (var a = 0; a < aliases.length; a++) {
+              if (normalizeText(aliases[a]) === text) { aliasMatched = true; break; }
+            }
+            if (aliasMatched) { aliasHits.push({ campusId: order[i].campus_id, place: place }); continue; }
+            if (normName.indexOf(text) >= 0 ||
+                aliases.some(function (alias) { return normalizeText(alias).indexOf(text) >= 0; })) {
+              keywordHits.push({ campusId: order[i].campus_id, place: place });
+            }
+          }
+        }
+        if (nameHits.length > 0) return nameHits;
+        if (aliasHits.length > 0) return aliasHits;
+        return keywordHits;
+      }
+
+      function loadCampaignSafe(campusId) {
+        try { return loadCampusData(campusId); } catch (error) { return null; }
+      }
+
+      function focusPlace(campusId, place) {
+        if (!place) return;
+        if (!currentCampus || currentCampus.campus_id !== campusId) loadCampus(campusId, true);
+        var coordinate = place.display_coordinate ||
+          (place.geometry && place.geometry.length ? place.geometry[0] : null);
+        if (!coordinate) return;
+        map.setView(toLatLng(coordinate), Math.max(map.getZoom(), 17));
+        map.openPopup('<strong>' + escapeHtml(place.name) + '</strong>', toLatLng(coordinate));
+      }
+
+      function resolveClassroomToPlace(classroom, campusId) {
+        var data = loadCampusData(campusId);
+        var place = null;
+        if (data && classroom.zone_place_id) {
+          place = data.places.find(function (p) { return p.place_id === classroom.zone_place_id; }) || null;
+        }
+        if (!place && data && classroom.building_place_id) {
+          place = data.places.find(function (p) { return p.place_id === classroom.building_place_id; }) || null;
+        }
+        return place;
+      }
+
+      // ---- Declarative code rules (place_code_rules.json), ported from Flutter ----
+      function escapeRegExp(value) {
+        return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      function getCodeRules() {
+        if (codeRulesDocument === null) {
+          try {
+            codeRulesDocument = loadJsonSync('place_code_rules.json');
+          } catch (error) {
+            codeRulesDocument = { rules: [] };
+          }
+        }
+        return codeRulesDocument;
+      }
+
+      function compileRule(rule) {
+        if (!rule || !rule.pattern || String(rule.pattern).indexOf('{') < 0) return null;
+        var token = /\{([A-Za-z][A-Za-z0-9_]*)\s*:\s*(\d+)\}/g;
+        var source = '^';
+        var names = [];
+        var cursor = 0;
+        var match;
+        while ((match = token.exec(rule.pattern)) !== null) {
+          source += escapeRegExp(compactCode(rule.pattern.substring(cursor, match.index)));
+          source += '(\\d{' + match[2] + '})';
+          names.push(match[1].toLowerCase());
+          cursor = match.index + match[0].length;
+        }
+        source += escapeRegExp(compactCode(rule.pattern.substring(cursor))) + '$';
+        return { regex: new RegExp(source, 'i'), names: names };
+      }
+
+      function matchCodeRule(rule, candidate) {
+        if (!rule || rule.enabled === false) return null;
+        if (!rule.__compiled) rule.__compiled = compileRule(rule);
+        var compiled = rule.__compiled;
+        if (!compiled) return null;
+        var m = compiled.regex.exec(compactCode(candidate));
+        if (!m) return null;
+        var captures = {};
+        for (var i = 0; i < compiled.names.length; i++) {
+          var name = compiled.names[i];
+          var value = m[i + 1];
+          var spec = rule.captures ? rule.captures[name] : null;
+          var num = parseInt(value, 10);
+          if (isNaN(num)) return null;
+          if (spec) {
+            if (spec.min != null && num < spec.min) return null;
+            if (spec.max != null && num > spec.max) return null;
+          }
+          captures[name] = value;
+        }
+        return { rule: rule, code: compactCode(candidate), captures: captures };
+      }
+
+      function rulePlaceTarget(data, target) {
+        if (!target) return null;
+        if (target.place_id) {
+          var byId = data.places.find(function (p) { return p.place_id === target.place_id; });
+          if (byId) return byId;
+        }
+        if (target.name) {
+          var normalized = normalizeText(target.name);
+          var byName = data.places.find(function (p) { return normalizeText(p.name) === normalized; });
+          if (byName) return byName;
+          var byAlias = data.places.find(function (p) {
+            return (p.aliases || []).some(function (a) { return normalizeText(a) === normalized; });
+          });
+          if (byAlias) return byAlias;
+        }
+        var aliases = target.aliases || [];
+        for (var i = 0; i < aliases.length; i++) {
+          var alias = normalizeText(aliases[i]);
+          var hit = data.places.find(function (p) {
+            return (p.aliases || []).some(function (a) { return normalizeText(a) === alias; });
+          });
+          if (hit) return hit;
+        }
+        return null;
+      }
+
+      function specificityOf(rule) {
+        var literal = String(rule.pattern || '').replace(/\{[A-Za-z][A-Za-z0-9_]*\s*:\s*\d+\}/g, '');
+        return compactCode(literal).length;
+      }
+
+      function resolveCodeRules(candidate) {
+        var rules = getCodeRules().rules || [];
+        var matching = [];
+        for (var i = 0; i < rules.length; i++) {
+          var hit = matchCodeRule(rules[i], candidate);
+          if (hit) matching.push(hit);
+        }
+        if (matching.length === 0) return null;
+        matching.sort(function (a, b) {
+          var byPriority = (b.rule.priority || 0) - (a.rule.priority || 0);
+          if (byPriority !== 0) return byPriority;
+          var bySpecificity = specificityOf(b.rule) - specificityOf(a.rule);
+          if (bySpecificity !== 0) return bySpecificity;
+          return String(a.rule.id || '').localeCompare(String(b.rule.id || ''));
+        });
+        for (var m = 0; m < matching.length; m++) {
+          var rule = matching[m].rule;
+          var captures = matching[m].captures;
+          var data = loadCampusData(rule.campus_id);
+          if (!data) continue;
+          var target = rule.target || {};
+          if ((rule.kind || 'classroom') === 'place') {
+            var place = rulePlaceTarget(data, target.place);
+            if (place) {
+              return { campusId: rule.campus_id, place: place, classroom: null };
+            }
+            continue;
+          }
+          var building = rulePlaceTarget(data, target.building);
+          var zone = null;
+          if (target.zone) {
+            var zoneName = target.zone.capture ? captures[String(target.zone.capture).toLowerCase()] : null;
+            if (zoneName == null && target.zone.map) {
+              var zoneKeys = Object.keys(target.zone.map);
+              if (zoneKeys.length === 1) zoneName = zoneKeys[0];
+            }
+            if (zoneName != null && target.zone.map) {
+              zone = rulePlaceTarget(data,
+                target.zone.map[String(zoneName)] || target.zone.map[String(parseInt(zoneName, 10))]);
+            }
+          }
+          var fields = target.fields || {};
+          function captureFor(field) {
+            var mapped = fields[field] ? String(fields[field]).toLowerCase() : field;
+            return captures[mapped] != null ? captures[mapped] : captures[field];
+          }
+          var classroom = {
+            classroom_id: matching[m].code,
+            campus_id: rule.campus_id,
+            building_place_id: building ? building.place_id : '',
+            zone_place_id: zone ? zone.place_id : null,
+            floor: captureFor('floor') != null ? parseInt(captureFor('floor'), 10) : null,
+            room_no: captureFor('room') || '',
+            indoor_space_id: null,
+            room_label: rule.room_label || ''
+          };
+          var highlight = zone || building;
+          return { campusId: rule.campus_id, place: highlight, classroom: classroom };
+        }
+        return null;
+      }
+
+      function findIndoorSpaceByRoomCode(folder, roomCode) {
+        var data;
+        try { data = getIndoor(folder); } catch (error) { return null; }
+        var features = data.geojson.features || [];
+        var target = String(roomCode || '').toUpperCase();
+        for (var i = 0; i < features.length; i++) {
+          var p = features[i].properties || {};
+          if (p.render_class !== 'room') continue;
+          if (String(p.room_code || '').toUpperCase() === target) {
+            return { spaceId: p.indoor_space_id, floor: p.floor };
+          }
+        }
+        return null;
+      }
+
+      /// <summary>Applies a resolved classroom/place to the map and reports it as a string.</summary>
+      function applyResolution(resolution) {
+        var campusId = resolution.campusId;
+        if (currentCampus && currentCampus.campus_id !== campusId) {
+          loadCampus(campusId, true);
+        }
+        var classroom = resolution.classroom || null;
+        var place = resolution.place || null;
+        if (classroom && !place) {
+          place = resolveClassroomToPlace(classroom, campusId);
+        }
+        var label = place ? place.name : '';
+        if (classroom) {
+          var buildingPlaceId = classroom.zone_place_id || classroom.building_place_id;
+          var floor = classroom.floor;
+          var spaceId = classroom.indoor_space_id || null;
+          var entered = false;
+          if (buildingPlaceId && INDOOR_BUILDINGS[buildingPlaceId]) {
+            var folder = INDOOR_BUILDINGS[buildingPlaceId];
+            if (!spaceId) {
+              var found = findIndoorSpaceByRoomCode(folder, classroom.classroom_id);
+              if (found) {
+                spaceId = found.spaceId;
+                if (floor == null) floor = found.floor;
+              }
+            }
+            if (INDOOR_BUILDINGS[buildingPlaceId]) {
+              entered = enterIndoor(buildingPlaceId, floor, spaceId,
+                String(classroom.classroom_id || '').toUpperCase() +
+                (classroom.room_label ? ' · ' + classroom.room_label : ''));
+            }
+          }
+          if (!entered) {
+            if (!place) place = resolveClassroomToPlace({
+              zone_place_id: classroom.zone_place_id,
+              building_place_id: classroom.building_place_id
+            }, campusId);
+            focusPlace(campusId, place);
+          }
+          var roomName = String(classroom.classroom_id || '').toUpperCase();
+          return {
+            status: 'resolved',
+            message: '已找到教室 ' + roomName +
+              (label ? '（' + label + (classroom.floor != null ? ' · ' + classroom.floor + ' 层' : '') + '）' : ''),
+            campusId: campusId,
+            classroomId: roomName,
+            floor: classroom.floor,
+            placeName: label
+          };
+        }
+        if (place) {
+          return focusPlaceResult({ campusId: campusId, place: place });
+        }
+        return { status: 'unresolved', message: '未找到该地点' };
+      }
+
+      function locate(rawText) {
+        try {
+          var raw = String(rawText || '').trim();
+          var result = { status: 'unresolved', message: '请输入地点名称或教室编号' };
+          if (!raw) return JSON.stringify(result);
+          var normalized = normalizeText(raw);
+          var compact = compactCode(raw);
+
+          // 1. exact classroom id (raw) or compact version
+          var classroom = findClassroomByCode(normalized) || findClassroomByCode(compact);
+          if (classroom) {
+            return JSON.stringify(applyResolution({
+              campusId: classroom.campus_id,
+              place: null,
+              classroom: classroom
+            }));
+          }
+
+          // 2. code candidates from free text: classroom id → rules → external code
+          var candidates = extractCodeCandidates(raw);
+          if (candidates.indexOf(compact) < 0 && compact.length <= 12 && /[a-z]/i.test(compact)) {
+            candidates.unshift(compact);
+          }
+          for (var ci = 0; ci < candidates.length; ci++) {
+            var code = candidates[ci];
+            var listClassroom = findClassroomByCode(code);
+            if (listClassroom) {
+              return JSON.stringify(applyResolution({
+                campusId: listClassroom.campus_id,
+                place: null,
+                classroom: listClassroom
+              }));
+            }
+            var ruleResolution = resolveCodeRules(code);
+            if (ruleResolution) {
+              return JSON.stringify(applyResolution(ruleResolution));
+            }
+          }
+
+          // 3. external codes
+          for (var c = 0; c < candidates.length; c++) {
+            var codeHits = findPlaceByCode(candidates[c]);
+            if (codeHits.length === 1) {
+              return JSON.stringify(focusPlaceResult(codeHits[0]));
+            }
+            if (codeHits.length > 1) {
+              return JSON.stringify({
+                status: 'ambiguous',
+                message: '找到多个地点：' + codeHits.map(function (h) { return h.place.name; }).join('、'),
+                candidates: codeHits.slice(0, 5).map(function (h) {
+                  return { campusId: h.campusId, label: h.place.name, placeId: h.place.place_id };
+                })
+              });
+            }
+          }
+
+          // 4. name / alias / keyword
+          var textHits = findPlaceByText(normalized);
+          if (textHits.length === 1) {
+            return JSON.stringify(focusPlaceResult(textHits[0]));
+          }
+          if (textHits.length > 1) {
+            return JSON.stringify({
+              status: 'ambiguous',
+              message: '找到多个地点：' + textHits.slice(0, 5).map(function (h) { return h.place.name; }).join('、'),
+              candidates: textHits.slice(0, 5).map(function (h) {
+                return { campusId: h.campusId, label: h.place.name, placeId: h.place.place_id };
+              })
+            });
+          }
+          return JSON.stringify({ status: 'unresolved', message: '未识别该地点，请检查输入或选择相近地点' });
+        } catch (error) {
+          return JSON.stringify({ status: 'unresolved', message: String(error) });
+        }
+      }
+
+      function focusPlaceResult(hit) {
+        if (!currentCampus || currentCampus.campus_id !== hit.campusId) loadCampus(hit.campusId, true);
+        var place = hit.place;
+        var coordinate = place.display_coordinate ||
+          (place.geometry && place.geometry.length ? place.geometry[0] : null);
+        if (coordinate) {
+          map.setView(toLatLng(coordinate), Math.max(map.getZoom(), 17));
+          map.openPopup('<strong>' + escapeHtml(place.name) + '</strong>', toLatLng(coordinate));
+        }
+        return {
+          status: 'resolved',
+          message: '已找到地点：' + place.name,
+          campusId: hit.campusId,
+          placeName: place.name
+        };
+      }
+
+      function selectCandidate(campusId, placeId) {
+        var data = loadCampusData(campusId);
+        if (!data) return JSON.stringify({ status: 'unresolved', message: '该校区暂不可用' });
+        var place = data.places.find(function (p) { return p.place_id === placeId; });
+        if (!place) return JSON.stringify({ status: 'unresolved', message: '未找到该地点' });
+        return JSON.stringify(focusPlaceResult({ campusId: campusId, place: place }));
+      }
+
+      function search(query) {
+        return locate(query);
+      }
+
+      // ---- Auto indoor when zooming in close to a supported building ----
+      function maybeAutoIndoor() {
+        if (!map) return;
+        var zoom = map.getZoom();
+        if (zoom >= 18 && !indoorState) {
+          var center = map.getCenter();
+          var coordinate = [center.lng, center.lat];
+          for (var i = 0; i < places.length; i++) {
+            var place = places[i];
+            if (!INDOOR_BUILDINGS[place.place_id]) continue;
+            if (placeContains(place, coordinate)) {
+              enterIndoor(place.place_id);
+              return;
+            }
+          }
+        } else if (zoom <= 17.5 && indoorState) {
+          exitIndoor();
+        }
+      }
+
+      function attachMapEvents() {
+        if (!map) return;
+        map.on('zoomend', maybeAutoIndoor);
+      }
+
+      window.mychuMap = {
+        init: function (campusId) {
+          var ok = loadCampus(campusId);
+          if (map) attachMapEvents();
+          return ok;
+        },
+        setCampus: function (campusId) { return loadCampus(campusId); },
+        search: search,
+        locate: locate,
+        selectCandidate: selectCandidate,
+        enterIndoor: function (buildingPlaceId) { return enterIndoor(buildingPlaceId); },
+        exitIndoor: exitIndoor,
+        setIndoorFloor: function (floor) {
+          if (!indoorState) return false;
+          if (indoorState.manifest.floors.indexOf(Number(floor)) < 0) return false;
+          indoorState.floor = Number(floor);
+          indoorState.selectedSpaceId = null;
+          indoorState.selectedName = '';
+          renderIndoor();
+          renderIndoorPanel();
+          return true;
+        },
+        getIndoorState: function () {
+          if (!indoorState) return JSON.stringify({ active: false });
+          return JSON.stringify({
+            active: true,
+            buildingName: indoorState.manifest.displayName,
+            floor: indoorState.floor,
+            floors: indoorState.manifest.floors,
+            selectedSpaceId: indoorState.selectedSpaceId
+          });
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

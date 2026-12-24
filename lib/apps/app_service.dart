@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/home_layout_service.dart';
 import '../services/demo_data_service.dart';
 import '../services/development_mode_service.dart';
+import '../services/host_capabilities.dart';
 import 'app.dart';
 import 'app_registry.dart';
 
@@ -240,6 +241,11 @@ class AppService {
     return filterAppsForBuild(apps, debugBuild: DevelopmentModeService.isDev);
   }
 
+  /// Apps whose core interaction only exists on a phone are omitted from the
+  /// desktop catalog instead of opening a dead-end page.
+  static bool isPlatformSupported(AppDefinition plugin) =>
+      !HostCapabilities.isDesktop || plugin.metadata.desktopSupported;
+
   /// Filters the catalog using an explicit build mode so the release gate can
   /// be tested without changing the current process mode.
   static List<AppDefinition> filterAppsForBuild(
@@ -265,7 +271,9 @@ class AppService {
   }
 
   static Future<List<AppDefinition>> _getAllManagedApps() async =>
-      AppRegistry.builtIns;
+      AppRegistry.builtIns
+          .where(isPlatformSupported)
+          .toList(growable: false);
 
   static Future<AppRuntimeState> getState(String id) async {
     final plugin = await _findApp(id);

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../MyChu.WinUI/Features/DormElectricity/ElectricityParser.cs" Link="Source/ElectricityParser.cs" />
+    <Compile Include="../../MyChu.WinUI/Features/DormElectricity/ElectricityPeriod.cs" Link="Source/ElectricityPeriod.cs" />
+    <!-- Models are declared in the service: compile the complete real source,
+         rather than copying models or replacing the service with a test stub. -->
+    <Compile Include="../../MyChu.WinUI/Features/DormElectricity/DormElectricitySessionService.cs" Link="Source/DormElectricitySessionService.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Compile the real pure rules, without WinUI, DPAPI, state or test stubs. -->
+    <Compile Include="../../MyChu.WinUI/Services/CampusAuthRules.cs" Link="Source/CampusAuthRules.cs" />
+  </ItemGroup>
+</Project>

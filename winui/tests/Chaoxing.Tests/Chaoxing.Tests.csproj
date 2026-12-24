@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\MyChu.WinUI\Features\Chaoxing\ChaoxingModels.cs" Link="ChaoxingModels.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\Chaoxing\ChaoxingEndpoints.cs" Link="ChaoxingEndpoints.cs" />
+    <Compile Include="..\..\MyChu.WinUI\Features\Chaoxing\ChaoxingParser.cs" Link="ChaoxingParser.cs" />
+  </ItemGroup>
+</Project>

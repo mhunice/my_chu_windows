@@ -12,6 +12,7 @@ final smartSocketYundarenApp = AppDefinition(
     iconCodePoint: Icons.power_outlined.codePoint,
     category: AppCategory.life,
     developmentFlag: DevelopmentFlag.none,
+    desktopSupported: false,
   ),
   builder: (_) => const SmartSocketYundarenPage(),
 );

@@ -53,6 +53,8 @@ import 'services/app_launch_service.dart';
 import 'services/temporal_change_service.dart';
 import 'services/root_navigation_service.dart';
 import 'services/platform_environment.dart';
+import 'services/host_capabilities.dart';
+import 'services/desktop_window.dart';
 import 'services/campus_settings_service.dart';
 import 'services/remote_feature_policy/feature_access_guard.dart';
 import 'services/remote_feature_policy/remote_feature_policy_service.dart';
@@ -114,6 +116,7 @@ Future<void> _bootstrapDesktopWidgetSettings({
 Future<void> _bootstrap() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   RuntimeErrorReporter.install();
+  await initializeDesktopWindow();
   await AppLogger.startHostErrors();
   await AppLogger.restoreCrashRecording();
   if (PlatformCompatibilityService.isAndroid) {
@@ -208,10 +211,11 @@ class MyApp extends StatelessWidget {
       navigatorObservers: [AppRouteTracker.instance],
       builder: (context, child) {
         final theme = Theme.of(context);
-        return AnnotatedRegion<SystemUiOverlayStyle>(
+        Widget content = AnnotatedRegion<SystemUiOverlayStyle>(
           value: appSystemUiOverlayStyleForTheme(theme),
           child: ScaffoldMessenger(child: child ?? const SizedBox.shrink()),
         );
+        return content;
       },
       themeMode: preferences.mode.materialThemeMode,
       theme: _buildTheme(
@@ -955,6 +959,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   _NavTab? _tabFor(String key) {
+    if (key == NavigationLayoutService.hostMapKey &&
+        !HostCapabilities.supportsCampusMap) {
+      return null;
+    }
     final presentation = NavigationTabPresentations.forKey(key);
     if (presentation == null) return null;
     final builder = _pageBuilderFor(key);
@@ -1001,6 +1009,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
     final plugin = AppRegistry.publishedById(key);
     if (plugin != null &&
+        AppService.isPlatformSupported(plugin) &&
         plugin.metadata.showInNavigation &&
         !plugin.metadata.core &&
         plugin.pageBuilder != null &&

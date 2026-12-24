@@ -1,0 +1,207 @@
+using Microsoft.Windows.AppNotifications;
+using Microsoft.Windows.AppNotifications.Builder;
+using MyChu_WinUI.Features.AcademicSchedule;
+
+namespace MyChu_WinUI.Services;
+
+/// <summary>
+/// 时间提醒调度（对照原版 TimeReminderService 的触发规则：trigger = 事件时间 − 提前量，
+/// 事件身份 = id|开始时间，改提前量不会重复投递）。Windows 上使用 AppNotification。
+/// </summary>
+public static class ReminderEngine
+{
+    private static readonly int[] PeriodStartMinutes =
+    [
+        8 * 60 + 30, 9 * 60 + 20, 10 * 60 + 25, 11 * 60 + 15,
+        14 * 60, 14 * 60 + 50, 15 * 60 + 55, 16 * 60 + 45,
+        19 * 60, 19 * 60 + 50, 20 * 60 + 40,
+    ];
+
+    private static readonly object Gate = new();
+    private static readonly List<(string Id, string Title, string Body, DateTimeOffset At)> ExamEvents = [];
+    private static readonly List<(string Id, string Title, string Body, DateTimeOffset At)> DeadlineEvents = [];
+    private static readonly HashSet<string> Notified = new(StringComparer.Ordinal);
+    private static readonly SemaphoreSlim CheckGate = new(1, 1);
+    private static CancellationTokenSource? _cts;
+    private static bool _registered;
+
+    public static void Start()
+    {
+        if (_cts is not null) return;
+        try
+        {
+            AppNotificationManager.Default.Register();
+            _registered = true;
+        }
+        catch
+        {
+            // 通知注册失败不影响应用运行。
+        }
+        _cts = new CancellationTokenSource();
+        _ = Task.Run(() => LoopAsync(_cts.Token));
+    }
+
+    public static void RegisterExamEvents(
+        IReadOnlyList<(string Id, string Title, string Body, DateTimeOffset At)> events)
+    {
+        lock (Gate)
+        {
+            ExamEvents.Clear();
+            ExamEvents.AddRange(events);
+        }
+        _ = CheckAsync();
+    }
+
+    public static void RegisterDeadlineEvents(
+        IReadOnlyList<(string Id, string Title, string Body, DateTimeOffset At)> events)
+    {
+        lock (Gate)
+        {
+            DeadlineEvents.Clear();
+            DeadlineEvents.AddRange(events);
+        }
+        _ = CheckAsync();
+    }
+
+    private static async Task LoopAsync(CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            try
+            {
+                await CheckAsync();
+            }
+            catch
+            {
+            }
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30), token);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
+    }
+
+    private static async Task CheckAsync()
+    {
+        await CheckGate.WaitAsync();
+        try
+        {
+            var settings = await ReminderSettingsStore.LoadAsync();
+            var now = DateTimeOffset.UtcNow;
+            var events = await BuildCourseEventsAsync(settings);
+            lock (Gate)
+            {
+                if (settings.ExamEnabled) events.AddRange(ExamEvents);
+                if (settings.DeadlineEnabled) events.AddRange(DeadlineEvents);
+            }
+            foreach (var (id, title, body, at) in events)
+            {
+                var category = id.StartsWith("course:", StringComparison.Ordinal) ? "course"
+                    : id.StartsWith("exam:", StringComparison.Ordinal) ? "exam"
+                    : "deadline";
+                var advance = category switch
+                {
+                    "course" => TimeSpan.FromMinutes(settings.CourseAdvanceMinutes),
+                    "exam" => TimeSpan.FromHours(settings.ExamAdvanceHours),
+                    _ => TimeSpan.FromHours(settings.DeadlineAdvanceHours),
+                };
+                if (category == "course" && !settings.CourseEnabled) continue;
+                var trigger = at - advance;
+                if (now < trigger || now >= at) continue;
+                var key = $"{id}|{at.UtcDateTime:O}";
+                lock (Gate)
+                {
+                    if (!Notified.Add(key)) continue;
+                }
+                Show(category, title, body);
+            }
+        }
+        finally
+        {
+            CheckGate.Release();
+        }
+    }
+
+    private static async Task<List<(string Id, string Title, string Body, DateTimeOffset At)>> BuildCourseEventsAsync(
+        ReminderSettings settings)
+    {
+        var result = new List<(string Id, string Title, string Body, DateTimeOffset At)>();
+        if (!settings.CourseEnabled) return result;
+        try
+        {
+            var schedule = await ScheduleStore.LoadAsync();
+            if (schedule is null || AcademicTermCalendar.StartOf(schedule) is not { } start) return result;
+            var (entries, deleted) = await new PersonalScheduleStore().LoadAsync(schedule.SemesterId);
+            var effective = schedule.WithPersonal(entries, deleted).EffectiveEntries();
+            var today = DateOnly.FromDateTime(East8Time.NowWall);
+            for (var offset = 0; offset <= 1; offset++)
+            {
+                var date = today.AddDays(offset);
+                var week = WeekFor(date, start, schedule.MaxWeek);
+                if (week is null) continue;
+                var weekday = ((int)date.DayOfWeek + 6) % 7 + 1;
+                foreach (var entry in effective)
+                {
+                    if (entry.Weekday != weekday) continue;
+                    if (!PersonalScheduleRules.IsVisibleInWeek(entry.Weeks, entry.PracticeWeeks, week.Value)) continue;
+                    if (entry.StartPeriod < 1 || entry.StartPeriod > PeriodStartMinutes.Length) continue;
+                    var startWall = date.ToDateTime(TimeOnly.MinValue).AddMinutes(PeriodStartMinutes[entry.StartPeriod - 1]);
+                    var location = entry.Location.Trim();
+                    var body = string.IsNullOrEmpty(location)
+                        ? $"{startWall:HH:mm} 开始"
+                        : $"{startWall:HH:mm} 开始 · {location}";
+                    result.Add((
+                        $"course:{date:yyyy-MM-dd}:{entry.SourceId}",
+                        string.IsNullOrWhiteSpace(entry.CourseName) ? "课程" : entry.CourseName,
+                        body,
+                        East8Time.ToInstant(startWall)));
+                }
+            }
+        }
+        catch
+        {
+            // 读取课表失败时不提醒。
+        }
+        return result;
+    }
+
+    private static int? WeekFor(DateOnly date, DateOnly start, int maxWeek)
+    {
+        var offset = date.DayNumber - start.DayNumber;
+        if (offset < 0) return 1;
+        var week = offset / 7 + 1;
+        return week <= Math.Max(1, maxWeek) ? week : null;
+    }
+
+    private static void Show(string category, string title, string body)
+    {
+        try
+        {
+            if (!_registered)
+            {
+                AppNotificationManager.Default.Register();
+                _registered = true;
+            }
+            var heading = category switch
+            {
+                "course" => "课前提醒",
+                "exam" => "考试提醒",
+                _ => "待办截止提醒",
+            };
+            var notification = new AppNotificationBuilder()
+                .AddText(heading)
+                .AddText(title)
+                .AddText(body)
+                .BuildNotification();
+            AppNotificationManager.Default.Show(notification);
+        }
+        catch
+        {
+            // 通知发送失败不影响其他提醒。
+        }
+    }
+}

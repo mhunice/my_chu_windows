@@ -33,9 +33,7 @@ BuildChannel parseBuildChannel(String value) {
 }
 
 BuildChannel defaultBuildChannelForPlatform(HostPlatform platform) {
-  return platform == HostPlatform.android
-      ? BuildChannel.official
-      : BuildChannel.unknown;
+  return platform.isAndroid ? BuildChannel.official : BuildChannel.unknown;
 }
 
 /// Immutable build identity compiled into the application.
