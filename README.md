@@ -6,7 +6,7 @@
 
 长安大学校园助手 [MyCHU](https://github.com/RinnMoe/my_chu) 的 Windows 客户端
 
-**[下载安装版](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)** · [下载免安装版](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip) · [发布说明](https://github.com/mhunice/my_chu_windows/releases/tag/windows-v1.0.1) · [反馈问题](https://github.com/mhunice/my_chu_windows/issues)
+**[下载安装版](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.2/MyCHU-Setup-1.0.2-x64.exe)** · [下载免安装版](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.2/MyCHU-portable-1.0.2-x64.zip) · [发布说明](https://github.com/mhunice/my_chu_windows/releases/tag/windows-v1.0.2) · [反馈问题](https://github.com/mhunice/my_chu_windows/issues)
 
 </div>
 
@@ -19,18 +19,18 @@
 - **课程表**：支持从教务系统导入课表，切换学期与周次，查看班级课表，手动增改课程及导出 `.ics` 日历文件；支持通过学号与好友互传课表并保存在本地。
 - **教务与学习**：支持查询成绩与绩点、考试安排、全校排课及空教室占用情况；接入畅课课件下载、待办与签到，以及学习通、智慧树。
 - **校园服务**：提供校园地图（支持地点与教室搜索、部分教学楼室内图，可从课表或考试地点直接跳转定位）、通知公告、校历、宿舍电费、空闲充电桩及体测计算器。
-- **邮箱与提醒**：内置校园邮箱入口，登录后可保持会话；首页集中展示当日课程、天气与近期事项，并在课前、考试及待办截止前发送提醒。
+- **邮箱与提醒**：内置校园邮箱入口，登录后可保持会话；首页集中展示当日课程、天气与近期事项，并在课前、考试及待办截止前发送提醒。关闭窗口可选择留在托盘后台运行。
 
 部分服务以内置浏览器方式加载原网页。**安装包不带开发者的账号、密码或登录状态，每个人都需要用自己的账号登录。** 同一台电脑、同一 Windows 用户之前登录过的，会复用本人保存在本机的会话；学校要求重新验证时，仍需再次登录。
 
 ## 下载与安装
 
-当前最新版本为 [windows-v1.0.1](https://github.com/mhunice/my_chu_windows/releases/tag/windows-v1.0.1)，仅支持 **Windows x64**：
+当前最新版本为 [windows-v1.0.2](https://github.com/mhunice/my_chu_windows/releases/tag/windows-v1.0.2)，仅支持 **Windows x64**：
 
-- **安装版（约 180 MB）**：下载 [MyCHU-Setup-1.0.1-x64.exe](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-Setup-1.0.1-x64.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
-- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.1-x64.zip](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/MyCHU-portable-1.0.1-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
+- **安装版（约 180 MB）**：下载 [MyCHU-Setup-1.0.2-x64.exe](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.2/MyCHU-Setup-1.0.2-x64.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
+- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.2-x64.zip](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.2/MyCHU-portable-1.0.2-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
 
-如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.1/SHA256SUMS.txt)。
+如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu_windows/releases/download/windows-v1.0.2/SHA256SUMS.txt)。
 
 安装与运行说明：
 
@@ -39,9 +39,9 @@
 
 ## 通知与自启动
 
-软件默认开启开机自启动，可在「**选项 → 通知与提醒**」中关闭，并自定义各类提醒的提前时间。
+软件默认开启开机自启动，可在「**选项 → 通知与提醒**」中关闭，并自定义各类提醒的提前时间。开机启动时默认留在右下角系统托盘，不弹出主窗口。
 
-提醒功能仅在软件运行期间生效，**关闭软件后不会继续推送通知**。如开启后仍未收到提醒，请检查系统通知权限及勿扰模式设置。
+点击窗口右上角 × 时可选择「留在后台（缩小到托盘）」或「直接退出」，也可以记住选择并在通知设置中修改；托盘图标右键可重新打开或彻底退出。应用留在托盘时，课前、考试和待办提醒会继续运行；**直接退出后不会继续推送通知**。如开启后仍未收到提醒，请检查 Windows 通知权限及勿扰模式设置。
 
 ## 当前限制
 

@@ -369,8 +369,7 @@ public sealed partial class FriendSchedulePage : Page
 
     private static Border WrapCard(UIElement content) => new()
     {
-        Background = SettingCard.Resource("CardBackgroundFillColorDefaultBrush"),
-        BorderBrush = SettingCard.Resource("CardStrokeColorDefaultBrush"),
+        Style = (Style)Application.Current.Resources["SettingCardBorderStyle"],
         BorderThickness = new Thickness(1),
         CornerRadius = new CornerRadius(8),
         Padding = new Thickness(12, 10, 12, 10),

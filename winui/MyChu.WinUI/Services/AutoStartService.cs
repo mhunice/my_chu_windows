@@ -76,7 +76,7 @@ public static class AutoStartService
             {
                 if (string.IsNullOrWhiteSpace(ExecutablePath)) return (false, "未能获取程序路径");
                 using var key = Registry.CurrentUser.CreateSubKey(RunKeyPath);
-                key?.SetValue(ValueName, $"\"{ExecutablePath}\"");
+                key?.SetValue(ValueName, $"\"{ExecutablePath}\" --background");
             }
             else
             {

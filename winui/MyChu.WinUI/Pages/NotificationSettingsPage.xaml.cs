@@ -36,11 +36,22 @@ public sealed partial class NotificationSettingsPage : Page
             DeadlineToggle.IsOn = _settings.DeadlineEnabled;
             DeadlineAdvanceBox.Value = _settings.DeadlineAdvanceHours;
             AutoStartToggle.IsOn = AutoStartService.IsEnabled();
+            var preferences = await PreferencesStore.LoadAsync();
+            CloseBehaviorPicker.SelectedIndex = preferences.CloseBehavior switch { "tray" => 1, "exit" => 2, _ => 0 };
         }
         finally
         {
             _loading = false;
         }
+    }
+
+    private async void CloseBehavior_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || CloseBehaviorPicker.SelectedItem is not ComboBoxItem { Tag: string behavior }) return;
+        var preferences = await PreferencesStore.LoadAsync();
+        preferences.CloseBehavior = behavior;
+        await PreferencesStore.SaveAsync(preferences);
+        StatusText.Text = "关闭窗口行为已保存";
     }
 
     private async void Setting_Toggled(object sender, RoutedEventArgs e)

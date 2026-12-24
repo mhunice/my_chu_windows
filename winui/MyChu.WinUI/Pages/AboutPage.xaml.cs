@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using MyChu_WinUI.Controls;
+using MyChu_WinUI.Services;
 using Windows.System;
 
 namespace MyChu_WinUI.Pages;
@@ -27,6 +28,7 @@ public sealed partial class AboutPage : Page
     public AboutPage()
     {
         InitializeComponent();
+        VersionText.Text = $"Windows v{AppVersionInfo.Version}";
         RenderDevelopers();
         RenderAbout();
     }
@@ -50,7 +52,7 @@ public sealed partial class AboutPage : Page
             {
                 Text = $"开发者 · {developer.Role}",
                 FontSize = 12,
-                Foreground = SettingCard.Resource("TextFillColorSecondaryBrush"),
+                Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
             });
             labels.Children.Add(new TextBlock
             {
@@ -88,7 +90,7 @@ public sealed partial class AboutPage : Page
         {
             Text = "贡献者（按时间顺序）",
             FontSize = 12,
-            Foreground = SettingCard.Resource("TextFillColorSecondaryBrush"),
+            Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
         });
         card.Children.Add(new TextBlock
         {
@@ -115,8 +117,7 @@ public sealed partial class AboutPage : Page
 
     private static Border WrapCard(UIElement content) => new()
     {
-        Background = SettingCard.Resource("CardBackgroundFillColorDefaultBrush"),
-        BorderBrush = SettingCard.Resource("CardStrokeColorDefaultBrush"),
+        Style = (Style)Application.Current.Resources["SettingCardBorderStyle"],
         BorderThickness = new Thickness(1),
         CornerRadius = new CornerRadius(8),
         Padding = new Thickness(16, 12, 16, 12),

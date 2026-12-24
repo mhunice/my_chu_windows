@@ -17,6 +17,9 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         // Native caption buttons do not inherit the XAML root's RequestedTheme.
         AppTitleBar.ActualThemeChanged += (_, _) => UpdateCaptionButtonColors();
+        if (Content is FrameworkElement contentRoot)
+            contentRoot.ActualThemeChanged += (_, _) => UpdateCaptionButtonColors();
+        Activated += (_, _) => UpdateCaptionButtonColors();
         AppTitleBar.Loaded += (_, _) => UpdateCaptionButtonColors();
         UpdateCaptionButtonColors();
         AppWindow.SetIcon("Assets/AppIcon.ico");
@@ -36,7 +39,8 @@ public sealed partial class MainWindow : Window
 
     private void UpdateCaptionButtonColors()
     {
-        var dark = AppTitleBar.ActualTheme == ElementTheme.Dark;
+        var theme = (Content as FrameworkElement)?.ActualTheme ?? AppTitleBar.ActualTheme;
+        var dark = theme == ElementTheme.Dark;
         var foreground = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
         var titleBar = AppWindow.TitleBar;
         titleBar.ButtonForegroundColor = foreground;
@@ -61,6 +65,8 @@ public sealed partial class MainWindow : Window
         {
             var preferences = await PreferencesStore.LoadAsync();
             ThemeApplier.Apply(Content as FrameworkElement, preferences);
+            UpdateCaptionButtonColors();
+            DispatcherQueue.TryEnqueue(UpdateCaptionButtonColors);
         }
         catch
         {

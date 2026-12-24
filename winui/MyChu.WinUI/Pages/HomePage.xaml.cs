@@ -271,13 +271,12 @@ public sealed partial class HomePage : Page
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var secondary = SettingCard.Resource("TextFillColorSecondaryBrush");
         grid.Children.Add(new TextBlock
         {
             Text = FormatPeriodRange(entry.StartPeriod, entry.EndPeriod),
             FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
-            Foreground = secondary,
+            Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
         });
         var namePanel = new StackPanel { Spacing = 2 };
         namePanel.Children.Add(new TextBlock
@@ -292,7 +291,7 @@ public sealed partial class HomePage : Page
             {
                 Text = entry.Teacher,
                 FontSize = 12,
-                Foreground = secondary,
+                Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
             });
         }
         Grid.SetColumn(namePanel, 1);
@@ -306,7 +305,7 @@ public sealed partial class HomePage : Page
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
                 MaxWidth = 220,
-                Foreground = secondary,
+                Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
             };
             Grid.SetColumn(location, 2);
             grid.Children.Add(location);
@@ -434,7 +433,7 @@ public sealed partial class HomePage : Page
                     {
                         Text = item.Subtitle,
                         FontSize = 12,
-                        Foreground = SettingCard.Resource("TextFillColorSecondaryBrush"),
+                        Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
                         TextWrapping = TextWrapping.Wrap,
                     });
                 }
@@ -444,7 +443,7 @@ public sealed partial class HomePage : Page
                     {
                         Text = tertiary,
                         FontSize = 12,
-                        Foreground = SettingCard.Resource("TextFillColorSecondaryBrush"),
+                        Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
                     });
                 }
                 panel.Children.Add(block);

@@ -51,7 +51,7 @@ public sealed partial class CourseRecordPage : Page
             {
                 Text = string.Join(" ", note.Tags.Select(tag => "#" + tag)),
                 FontSize = 12,
-                Foreground = SettingCard.Resource("TextFillColorSecondaryBrush"),
+                Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -83,8 +83,7 @@ public sealed partial class CourseRecordPage : Page
 
         return new Border
         {
-            Background = SettingCard.Resource("CardBackgroundFillColorDefaultBrush"),
-            BorderBrush = SettingCard.Resource("CardStrokeColorDefaultBrush"),
+            Style = (Style)Application.Current.Resources["SettingCardBorderStyle"],
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(14, 12, 14, 12),

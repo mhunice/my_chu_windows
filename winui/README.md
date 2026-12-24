@@ -48,28 +48,37 @@ dotnet build winui/MyChu.WinUI/MyChu.WinUI.csproj -c Debug `
 
 发布附件以 [Releases](https://github.com/mhunice/my_chu_windows/releases) 的实际内容为准。旧版下载及旧标签已撤回，不应继续分发旧文件。
 
+### 1.0.2 后台、通知与界面修复
+
+- 系统托盘：关闭窗口可选“留在后台”或“直接退出”，可记住选择；“选项 → 通知与提醒”中可改为每次询问或固定行为。托盘左键恢复窗口，右键可退出。
+- 开机自启动使用 `--background`（MSIX 使用 StartupTask），启动后不弹主窗口，仅显示托盘图标。
+- 单实例：重复启动通过 `Microsoft.Windows.AppLifecycle.AppInstance` 唤回已有实例。
+- 通知发送：`AppNotificationManager.IsSupported()` 为 false 的未打包/自包含环境中，自动改用 Windows 经典 `ToastNotificationManager`，通知标题为“课前提醒 / 考试提醒 / 待办截止提醒”。已用独立测试课表验证课前提醒写入 Windows 通知中心（标题、课程名、时间与地点均存在）。
+- 浅色模式修复：设置卡片与次要文字使用 `ThemeResource` 样式；窗口标题栏按钮随浅/深色同步；关于页补充版本号（来自程序集，当前为 Windows v1.0.2）；顶部校园建筑插画改用完整比例图片。
+- `ReleaseNotesPage` 默认读取 `Assets/WINDOWS_CHANGELOG.md`，Android 原版日志单独在 `UpstreamReleaseNotesPage` 展示。
+
 ### 1.0.1 隐私修订验证
 
 - 文档与测试中的个人信息已移除，测试样例改用虚构数据；输入框不再用真实学号示例。
 - `scripts/build_windows_release.ps1` 从新的 staging 目录构建，依次审计程序目录、ZIP 与安装器的完整嵌入载荷；任一步失败即停止。
 - `scripts/audit_windows_release.py` 拒绝浏览器数据、用户缓存、凭据、私钥、日志、数据库及调试符号；支持私密标识列表的 UTF-8 / UTF-16 内容检查，不在输出中显示匹配值。
 - 发布 ZIP 在独立空数据目录启动，设置页实测“未登录”“尚未保存账号密码”；学校认证页与邮箱输入框均为空，课表未导入。
-- 提供 `MYCHU_DATA_DIR` 绝对路径用于隔离测试；隔离运行不启动提醒或写入开机自启动。正式安装默认目录不变。
+- 提供 `MYCHU_DATA_DIR` 绝对路径用于隔离测试；隔离运行不写入开机自启动、不修改正式用户数据。正式安装默认目录不变；如隔离配置中放置了提醒数据，通知仍会按该配置正常发送。
 - 浅色卡片改为主题资源绑定，内容区分层，标题栏按钮跟随浅/深色；网页初始化前设置主题背景，并在导航时显示加载遮罩，避免露出黑色初始化画面。
 
 构建示例（私密标识列表仅存本机，不提交仓库）：
 
 ```powershell
-./scripts/build_windows_release.ps1 -Version 1.0.1 -OutputDirectory C:\\BuildOutput\\MyCHU
+./scripts/build_windows_release.ps1 -Version 1.0.2 -OutputDirectory C:\\BuildOutput\\MyCHU
 ```
 
 隐私门禁合成测试：13 项；课表规则与存储测试：47 项；好友课表测试：35 项；公共节假日测试：15 项；门户个人数据解析测试：28 项。上述测试不使用真实账号数据。
 
 ## 开机自启动与提醒
 
-在“选项 → 通知与提醒”中控制，默认开启。EXE 使用当前用户启动项，MSIX 使用系统 StartupTask。
+在“选项 → 通知与提醒”中控制，默认开启。EXE 使用当前用户启动项（带 `--background`），MSIX 使用系统 StartupTask，启动后进入托盘不弹主窗口。
 
-提醒由进程定时调度，关闭程序后不会继续调度。考试、待办等提醒还依赖当前用户成功加载对应服务数据，并受 Windows 通知权限与勿扰模式影响。
+提醒由进程定时调度，窗口关闭到托盘时继续运行，彻底退出后停止。考试、待办等提醒还依赖当前用户成功加载对应服务数据，并受 Windows 通知权限与勿扰模式影响。未打包/自包含环境若系统报告 `AppNotificationManager` 不受支持，会使用系统经典 Toast 通知通道。
 
 ## 关于与许可
 

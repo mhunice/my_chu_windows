@@ -32,10 +32,7 @@ internal static class Program
         try
         {
             Console.WriteLine($"正在安装 {AppName} {AppVersion} …");
-            foreach (var process in Process.GetProcessesByName("MyChu.WinUI"))
-            {
-                try { process.Kill(); } catch { }
-            }
+            StopInstalledApplication();
             Directory.CreateDirectory(TargetDir);
 
             var payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip")
@@ -85,6 +82,26 @@ internal static class Program
         {
             Console.Error.WriteLine("安装失败：" + error.Message);
             return 1;
+        }
+    }
+
+    private static void StopInstalledApplication()
+    {
+        var expectedExecutable = Path.GetFullPath(Path.Combine(TargetDir, ExeName));
+        foreach (var process in Process.GetProcessesByName("MyChu.WinUI"))
+        {
+            using (process)
+            {
+                if (process.HasExited) continue;
+                // Only stop the application being upgraded, not portable builds or
+                // another account's app. Never read or modify their data directories.
+                var executable = process.MainModule?.FileName;
+                if (executable is null || !string.Equals(Path.GetFullPath(executable),
+                        expectedExecutable, StringComparison.OrdinalIgnoreCase)) continue;
+                process.Kill(entireProcessTree: true);
+                if (!process.WaitForExit(15000))
+                    throw new IOException("旧版 MyCHU 尚未退出，请在托盘中退出后再安装。");
+            }
         }
     }
 

@@ -18,11 +18,7 @@ public sealed partial class ReleaseNotesPage : Page
     {
         base.OnNavigatedTo(e);
         var releases = await ReleaseNotesService.LoadAsync();
-        var version = typeof(ReleaseNotesPage).Assembly.GetName().Version;
-        var installed = version?.ToString(3) ?? "未知";
-        VersionText.Text = releases.Count > 0
-            ? $"Windows 客户端 v{installed} · 原版最新 v{releases[0].Version}（{releases[0].Date}）"
-            : $"Windows 客户端 v{installed}";
+        VersionText.Text = $"Windows v{AppVersionInfo.Version} · 当前安装版本";
         EmptyText.Visibility = releases.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ReleasesHost.Children.Clear();
         for (var index = 0; index < releases.Count; index++)
@@ -31,7 +27,7 @@ public sealed partial class ReleaseNotesPage : Page
         }
     }
 
-    private static FrameworkElement BuildRelease(AppRelease release, bool expanded)
+    internal static FrameworkElement BuildRelease(AppRelease release, bool expanded, string platform = "Windows")
     {
         var content = new StackPanel { Spacing = 6 };
         if (release.Sections.Count == 0)
@@ -70,12 +66,17 @@ public sealed partial class ReleaseNotesPage : Page
         return new Expander
         {
             Header = string.IsNullOrEmpty(release.Date)
-                ? $"v{release.Version}"
-                : $"v{release.Version} · {release.Date}",
+                ? $"{platform} v{release.Version}"
+                : $"{platform} v{release.Version} · {release.Date}",
             IsExpanded = expanded,
             Content = content,
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
+    }
+
+    private void UpstreamButton_Click(object sender, RoutedEventArgs e)
+    {
+        Frame.Navigate(typeof(UpstreamReleaseNotesPage));
     }
 
     private async void ReleasesButton_Click(object sender, RoutedEventArgs e)

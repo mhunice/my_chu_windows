@@ -110,8 +110,8 @@ public sealed partial class AppsPage : Page
         section.Children.Add(new TextBlock
         {
             Text = $"{label} · {apps.Count}",
-            Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
-            Foreground = SettingCard.Resource("TextFillColorSecondaryBrush"),
+            Style = (Style)Application.Current.Resources["SettingCardSecondaryTextStyle"],
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
             Margin = new Thickness(4, 0, 0, 0),
         });
         section.Children.Add(grid);

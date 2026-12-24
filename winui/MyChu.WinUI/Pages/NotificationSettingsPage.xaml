@@ -181,7 +181,7 @@
                         <StackPanel Spacing="2" VerticalAlignment="Center">
                             <TextBlock Text="开机自启动" FontWeight="SemiBold" />
                             <TextBlock
-                                Text="登录 Windows 后自动启动，用于弹出课前/考试/待办提醒。"
+                                Text="登录 Windows 后在托盘后台启动，不弹出主窗口。点击右下角 MyCHU 图标可打开；右键可彻底退出。"
                                 FontSize="12"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 TextWrapping="Wrap" />
@@ -194,6 +194,24 @@
                             OffContent=""
                             Toggled="AutoStart_Toggled" />
                     </Grid>
+                </Border>
+
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="16">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="关闭窗口时" FontWeight="SemiBold" />
+                        <TextBlock Text="留在后台会移入右下角托盘；直接退出会停止提醒。" TextWrapping="Wrap" />
+                        <ComboBox x:Name="CloseBehaviorPicker" HorizontalAlignment="Stretch"
+                                  SelectionChanged="CloseBehavior_SelectionChanged">
+                            <ComboBoxItem Content="每次询问" Tag="ask" />
+                            <ComboBoxItem Content="留在后台（缩小到托盘）" Tag="tray" />
+                            <ComboBoxItem Content="直接退出" Tag="exit" />
+                        </ComboBox>
+                    </StackPanel>
                 </Border>
 
                 <Border

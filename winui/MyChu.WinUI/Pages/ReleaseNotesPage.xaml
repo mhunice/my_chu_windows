@@ -25,7 +25,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="2">
-                        <TextBlock Text="更新日志" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock Text="Windows 更新日志" Style="{StaticResource TitleTextBlockStyle}" />
                         <TextBlock
                             x:Name="VersionText"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -34,14 +34,20 @@
                     <Button
                         Grid.Column="1"
                         VerticalAlignment="Center"
-                        ToolTipService.ToolTip="GitHub Releases"
+                        ToolTipService.ToolTip="Windows 客户端下载（my_chu_windows）"
                         Click="ReleasesButton_Click">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon Glyph="&#xE774;" FontSize="14" />
-                            <TextBlock Text="GitHub Releases" />
+                            <TextBlock Text="Windows 下载" />
                         </StackPanel>
                     </Button>
                 </Grid>
+
+                <Button Content="原版 Android 更新日志" Click="UpstreamButton_Click" />
+                <TextBlock
+                    Text="此页仅记录 Windows 客户端更新；Android 原版功能不等于 Windows 已实现功能。"
+                    TextWrapping="Wrap"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <TextBlock
                     x:Name="EmptyText"

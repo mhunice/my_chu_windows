@@ -12,7 +12,7 @@
   <Identity
     Name="1AAC2DED-0BC0-4554-B04F-0B455DB43ADD"
     Publisher="CN=mhunice"
-    Version="1.0.1.0" />
+    Version="1.0.2.0" />
 
   <mp:PhoneIdentity PhoneProductId="1AAC2DED-0BC0-4554-B04F-0B455DB43ADD" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 

@@ -4,14 +4,18 @@ public sealed record ReleaseNoteSection(string? Title, IReadOnlyList<string> Ent
 
 public sealed record AppRelease(string Version, string Date, IReadOnlyList<ReleaseNoteSection> Sections);
 
-/// <summary>更新日志：解析随包 CHANGELOG.md（对照原版 ReleaseNotes/AppRelease 结构）。</summary>
+/// <summary>分别加载 Windows 客户端与 Android 原版日志，保留通用 Markdown 解析接口。</summary>
 public static class ReleaseNotesService
 {
-    public static async Task<List<AppRelease>> LoadAsync()
+    public static Task<List<AppRelease>> LoadAsync() => LoadFileAsync("WINDOWS_CHANGELOG.md");
+
+    public static Task<List<AppRelease>> LoadUpstreamAsync() => LoadFileAsync("CHANGELOG.md");
+
+    private static async Task<List<AppRelease>> LoadFileAsync(string fileName)
     {
         try
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "Assets", "CHANGELOG.md");
+            var path = Path.Combine(AppContext.BaseDirectory, "Assets", fileName);
             if (!File.Exists(path)) return [];
             return Parse(await File.ReadAllTextAsync(path));
         }

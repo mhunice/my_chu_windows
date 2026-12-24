@@ -1,6 +1,8 @@
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
 using MyChu_WinUI.Features.AcademicSchedule;
+using Windows.Data.Xml.Dom;
+using Windows.UI.Notifications;
 
 namespace MyChu_WinUI.Services;
 
@@ -30,15 +32,31 @@ public static class ReminderEngine
         if (_cts is not null) return;
         try
         {
-            AppNotificationManager.Default.Register();
-            _registered = true;
+            if (AppNotificationManager.IsSupported())
+            {
+                AppNotificationManager.Default.Register();
+                _registered = true;
+            }
         }
         catch
         {
-            // 通知注册失败不影响应用运行。
+            // 原生通知注册失败时仍保留轮询，Show 会自动使用经典通知 Toast。
         }
-        _cts = new CancellationTokenSource();
-        _ = Task.Run(() => LoopAsync(_cts.Token));
+        var cancellation = new CancellationTokenSource();
+        _cts = cancellation;
+        _ = Task.Run(() => LoopAsync(cancellation.Token));
+    }
+
+    public static void Stop()
+    {
+        var cancellation = Interlocked.Exchange(ref _cts, null);
+        cancellation?.Cancel();
+        // The polling loop owns its cancellation token until it observes cancel.
+        if (_registered)
+        {
+            try { AppNotificationManager.Default.Unregister(); } catch { }
+            _registered = false;
+        }
     }
 
     public static void RegisterExamEvents(
@@ -177,31 +195,56 @@ public static class ReminderEngine
         return week <= Math.Max(1, maxWeek) ? week : null;
     }
 
+    private const string ToastAumid = "MyCHU.Windows.Client";
+
     private static void Show(string category, string title, string body)
     {
         try
         {
-            if (!_registered)
-            {
-                AppNotificationManager.Default.Register();
-                _registered = true;
-            }
             var heading = category switch
             {
                 "course" => "课前提醒",
                 "exam" => "考试提醒",
                 _ => "待办截止提醒",
             };
-            var notification = new AppNotificationBuilder()
-                .AddText(heading)
-                .AddText(title)
-                .AddText(body)
-                .BuildNotification();
-            AppNotificationManager.Default.Show(notification);
+            if (AppNotificationManager.IsSupported())
+            {
+                if (!_registered)
+                {
+                    AppNotificationManager.Default.Register();
+                    _registered = true;
+                }
+                var notification = new AppNotificationBuilder()
+                    .AddText(heading)
+                    .AddText(title)
+                    .AddText(body)
+                    .BuildNotification();
+                AppNotificationManager.Default.Show(notification);
+                return;
+            }
+
+            // 未打包 / 自包含版本在部分 Windows 环境下不支持 AppNotificationManager；
+            // 使用系统自带的经典 Toast 通道，仍会在通知中心显示课前、考试与待办提醒。
+            var xml = new XmlDocument();
+            xml.LoadXml(
+                "<toast><visual><binding template=\"ToastGeneric\">" +
+                $"<text>{EscapeXml(heading)}</text>" +
+                $"<text>{EscapeXml(title)}</text>" +
+                $"<text>{EscapeXml(body)}</text>" +
+                "</binding></visual></toast>");
+            ToastNotificationManager.CreateToastNotifier(ToastAumid)
+                .Show(new ToastNotification(xml));
         }
         catch
         {
             // 通知发送失败不影响其他提醒。
         }
     }
+
+    private static string EscapeXml(string value) => value
+        .Replace("&", "&amp;", StringComparison.Ordinal)
+        .Replace("<", "&lt;", StringComparison.Ordinal)
+        .Replace(">", "&gt;", StringComparison.Ordinal)
+        .Replace("\"", "&quot;", StringComparison.Ordinal)
+        .Replace("'", "&apos;", StringComparison.Ordinal);
 }

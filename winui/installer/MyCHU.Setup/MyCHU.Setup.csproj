@@ -7,8 +7,8 @@
     <AssemblyName>MyCHU.Setup</AssemblyName>
     <RootNamespace>MyChu.Setup</RootNamespace>
     <ApplicationIcon>..\..\MyChu.WinUI\Assets\AppIcon.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
-    <PayloadPath Condition="'$(PayloadPath)' == ''">..\..\dist\MyCHU-portable-1.0.1-x64.zip</PayloadPath>
+    <Version>1.0.2</Version>
+    <PayloadPath Condition="'$(PayloadPath)' == ''">..\..\dist\MyCHU-portable-$(Version)-x64.zip</PayloadPath>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <Company>mhunice</Company>

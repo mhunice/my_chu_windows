@@ -25,14 +25,20 @@
                     Height="104"
                     CornerRadius="12">
                     <Image
-                        Source="ms-appx:///Assets/splash/campus_building_splash.png"
-                        Stretch="UniformToFill" />
+                        Source="ms-appx:///Assets/splash/campus_building.png"
+                        Stretch="Uniform"
+                        AutomationProperties.Name="长安大学图书馆建筑插画" />
                 </Border>
                 <TextBlock
                     Text="MyCHU"
                     FontSize="26"
                     FontWeight="SemiBold"
                     HorizontalAlignment="Center" />
+                <TextBlock
+                    x:Name="VersionText"
+                    HorizontalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
 
                 <InfoBar
                     x:Name="StatusBar"

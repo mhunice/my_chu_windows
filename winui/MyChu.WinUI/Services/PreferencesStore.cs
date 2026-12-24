@@ -17,6 +17,9 @@ public sealed class AppPreferences
 
     /// <summary>开机自启动（未打包 exe 写入 HKCU Run，供后台提醒使用）。</summary>
     public bool AutoStart { get; set; } = true;
+
+    /// <summary>关闭窗口：ask / tray / exit。</summary>
+    public string CloseBehavior { get; set; } = "ask";
 }
 
 public static class PreferencesStore

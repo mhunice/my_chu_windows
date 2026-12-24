@@ -148,7 +148,7 @@ class Audit:
         # Do not allow arbitrary HTML/JS or JSON beneath framework directories.
         if lowered == ['microsoft.ui.xaml', 'assets', 'noiseasset_256x256_png.png']:
             return True
-        if len(lowered) == 2 and lowered[0] == 'assets' and (ext in {'.png', '.ico'} or leaf == 'changelog.md'):
+        if len(lowered) == 2 and lowered[0] == 'assets' and (ext in {'.png', '.ico'} or leaf in {'changelog.md', 'windows_changelog.md'}):
             return True
         if len(lowered) == 1 and leaf in {'appxmanifest.xml', 'appxblockmap.xml', 'appxsignature.p7x', '[content_types].xml'}:
             return True
