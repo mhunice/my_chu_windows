@@ -93,6 +93,7 @@ public sealed class HomeFocusService
     };
 
     private readonly EamsExamFetcher _exams = new();
+    private bool _examCatalogLoaded;
     private readonly TronclassPortalService _tronclass = new();
     private readonly MobileCampusNoticeService _notices = new();
     private readonly TronclassRollcallService _rollcall = new();
@@ -228,7 +229,23 @@ public sealed class HomeFocusService
     private async Task<List<HomeFocusItem>> LoadExamsAsync(
         WebView2 webView, DateTime now, DateTimeOffset nowInstant, CancellationToken token)
     {
-        var result = await _exams.FetchAsync(webView, null, null, false, token);
+        // 每次启动后台静默刷新一次学期目录与当前学期考试，并写入本地缓存；
+        // 用户是否打开考试页都不影响缓存更新。
+        var refreshOptions = !_examCatalogLoaded;
+        var result = await _exams.FetchAsync(webView, null, null, refreshOptions, token);
+        if (refreshOptions && result.Semesters.Count > 0)
+        {
+            _examCatalogLoaded = true;
+            await ExamCache.SaveCatalogAsync(
+                result.Semesters, result.Batches, result.DefaultSemesterId);
+            var semesterId = result.DefaultSemesterId
+                ?? result.Semesters.FirstOrDefault(option => option.Selected)?.Id
+                ?? result.Semesters.FirstOrDefault()?.Id;
+            if (!string.IsNullOrWhiteSpace(semesterId))
+            {
+                await ExamCache.SaveExamsAsync(semesterId, null, result.Exams);
+            }
+        }
         var windowEnd = nowInstant.Add(Horizon);
         var items = new List<HomeFocusItem>();
         var reminders = new List<(string Id, string Title, string Body, DateTimeOffset At)>();

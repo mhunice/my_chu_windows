@@ -24,8 +24,7 @@ public sealed class EamsSyllabusFetcher
         WebView2 webView, CancellationToken token)
     {
         var core = await CampusWebViewBootstrap.EnsureAsync(webView);
-        core.Navigate(OverviewUrl);
-        if (!await WaitForEamsReadyAsync(core, token))
+        if (!await NavigateAndWaitAsync(core, OverviewUrl, token))
             throw new SyllabusQueryException("排课查询页加载超时，请确认统一身份会话仍然有效。");
         await Task.Delay(700, token);
 
@@ -145,25 +144,33 @@ public sealed class EamsSyllabusFetcher
         return new PostResult(status, text, tables);
     }
 
-    private static async Task<bool> WaitForEamsReadyAsync(CoreWebView2 core, CancellationToken token)
+    private static async Task<bool> NavigateAndWaitAsync(
+        CoreWebView2 core, string url, CancellationToken token)
     {
-        var deadline = DateTime.UtcNow + Timeout;
-        while (DateTime.UtcNow < deadline)
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs args) =>
+            completion.TrySetResult(args.IsSuccess);
+
+        core.NavigationCompleted += OnNavigationCompleted;
+        try
         {
-            token.ThrowIfCancellationRequested();
-            if (Uri.TryCreate(core.Source, UriKind.Absolute, out var uri) &&
-                uri.Host.Equals("bkjw.chd.edu.cn", StringComparison.OrdinalIgnoreCase))
+            core.Navigate(url);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+            timeout.CancelAfter(Timeout);
+            try
             {
-                try
-                {
-                    var state = DecodeString(await core.ExecuteScriptAsync("document.readyState"));
-                    if (string.Equals(state, "complete", StringComparison.OrdinalIgnoreCase)) return true;
-                }
-                catch { }
+                return await completion.Task.WaitAsync(timeout.Token);
             }
-            await Task.Delay(500, token);
+            catch (OperationCanceledException)
+            {
+                token.ThrowIfCancellationRequested();
+                return false;
+            }
         }
-        return false;
+        finally
+        {
+            core.NavigationCompleted -= OnNavigationCompleted;
+        }
     }
 
     private static string FormEncode(Dictionary<string, string> pairs) =>

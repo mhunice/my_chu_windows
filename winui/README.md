@@ -54,6 +54,7 @@ dotnet build winui/MyChu.WinUI/MyChu.WinUI.csproj -c Debug `
 - 开机自启动使用 `--background`（MSIX 使用 StartupTask），启动后不弹主窗口，仅显示托盘图标。
 - 单实例：重复启动通过 `Microsoft.Windows.AppLifecycle.AppInstance` 唤回已有实例。
 - 通知发送：`AppNotificationManager.IsSupported()` 为 false 的未打包/自包含环境中，自动改用 Windows 经典 `ToastNotificationManager`，通知标题为“课前提醒 / 考试提醒 / 待办截止提醒”。已用独立测试课表验证课前提醒写入 Windows 通知中心（标题、课程名、时间与地点均存在）。
+- 考试安排：启动时后台静默刷新，页面先显示 `exam-cache.json` 缓存再刷新；每次读取完整教务学期目录（实测 19 个学期），默认选中当前学年学期；默认筛选“已安排”。修复 `stdExamTable` 只给旧学年选项及导航尚未完成就读取页面的问题。
 - 浅色模式修复：设置卡片与次要文字使用 `ThemeResource` 样式；窗口标题栏按钮随浅/深色同步；关于页补充版本号（来自程序集，当前为 Windows v1.0.2）；顶部校园建筑插画改用完整比例图片。
 - `ReleaseNotesPage` 默认读取 `Assets/WINDOWS_CHANGELOG.md`，Android 原版日志单独在 `UpstreamReleaseNotesPage` 展示。
 

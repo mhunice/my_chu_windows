@@ -19,7 +19,7 @@ public sealed partial class ExamsPage : Page
     private string? _selectedBatch;
     private string _query = string.Empty;
     private ExamTypeFilter _examType = ExamTypeFilter.All;
-    private bool? _arrangedFilter;
+    private bool? _arrangedFilter = true;
     private bool _initializing;
     private bool _updatingOptions;
     private int _generation;
@@ -31,14 +31,39 @@ public sealed partial class ExamsPage : Page
         ExamTypePicker.ItemsSource = new[] { "全部", "期中", "期末", "其他" };
         ExamTypePicker.SelectedIndex = 0;
         ArrangedPicker.ItemsSource = new[] { "全部", "已安排", "未安排" };
-        ArrangedPicker.SelectedIndex = 0;
+        ArrangedPicker.SelectedIndex = 1;
         _initializing = false;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        _ = LoadExamsAsync(loadOptions: true);
+        _ = LoadCachedThenRefreshAsync();
+    }
+
+    private async Task LoadCachedThenRefreshAsync()
+    {
+        var cache = await ExamCache.LoadAsync();
+        if (cache is not null && cache.Semesters.Count > 0)
+        {
+            _semesters = cache.Semesters;
+            _batches = cache.Batches;
+            _defaultSemesterId =
+                EamsExamFetcher.MatchCurrentSemester(_semesters)
+                ?? cache.DefaultSemesterId
+                ?? _semesters.FirstOrDefault(option => option.Selected)?.Id
+                ?? _semesters[0].Id;
+            _selectedSemester = _defaultSemesterId;
+            UpdateOptionPickers();
+            var cachedExams = await ExamCache.LoadExamsAsync(_selectedSemester, null);
+            if (cachedExams is not null)
+            {
+                _exams = cachedExams;
+                StatisticsText.Text = $"共 {_exams.Count} 场考试";
+                Render();
+            }
+        }
+        await LoadExamsAsync(loadOptions: true);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -54,23 +79,43 @@ public sealed partial class ExamsPage : Page
 
     private async Task LoadExamsAsync(bool loadOptions, bool clear = false)
     {
+        var requestedSemester = _selectedSemester;
+        var requestedBatch = _selectedBatch;
         var generation = ++_generation;
         _fetchCts?.Cancel();
         var cts = new CancellationTokenSource();
         _fetchCts = cts;
         if (clear)
         {
-            _exams = null;
-            ContentScroll.Visibility = Visibility.Collapsed;
-            EmptyPanel.Visibility = Visibility.Collapsed;
+            var cached = await ExamCache.LoadExamsAsync(requestedSemester, requestedBatch);
+            if (generation != _generation)
+            {
+                cts.Dispose();
+                return;
+            }
+            if (cached is not null)
+            {
+                _exams = cached;
+                StatisticsText.Text = $"共 {_exams.Count} 场考试";
+                Render();
+            }
+            else
+            {
+                _exams = null;
+                ContentScroll.Visibility = Visibility.Collapsed;
+                EmptyPanel.Visibility = Visibility.Collapsed;
+            }
         }
-        StatisticsText.Text = "正在静默读取考试安排…";
+        if (_exams is null)
+        {
+            StatisticsText.Text = "正在静默读取考试安排…";
+        }
         try
         {
             var result = await _fetcher.FetchAsync(
                 FetchWebView,
-                _selectedSemester,
-                _selectedBatch,
+                requestedSemester,
+                requestedBatch,
                 loadOptions,
                 cts.Token);
             if (generation != _generation) return;
@@ -93,6 +138,11 @@ public sealed partial class ExamsPage : Page
             }
             StatisticsText.Text = $"共 {_exams.Count} 场考试";
             Render();
+            if (loadOptions)
+            {
+                await ExamCache.SaveCatalogAsync(_semesters, _batches, _defaultSemesterId);
+            }
+            await ExamCache.SaveExamsAsync(_selectedSemester, requestedBatch, _exams);
         }
         catch (OperationCanceledException)
         {

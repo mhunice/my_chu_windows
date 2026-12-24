@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
+using MyChu_WinUI.Features.SyllabusQuery;
 using MyChu_WinUI.Services;
 
 namespace MyChu_WinUI.Features.AcademicExams;
@@ -131,15 +132,13 @@ public sealed class EamsExamFetcher
         CancellationToken cancellationToken)
     {
         var core = await CampusWebViewBootstrap.EnsureAsync(webView);
-        var deadline = DateTime.UtcNow + Timeout;
         var semesters = new List<ExamSemesterOption>();
         var batches = new List<ExamBatchOption>();
         string? defaultSemesterId = null;
 
         if (loadOptions)
         {
-            core.Navigate(OverviewUrl);
-            if (!await WaitForEamsReadyAsync(core, deadline, cancellationToken))
+            if (!await NavigateAndWaitAsync(core, OverviewUrl, cancellationToken))
             {
                 throw new ExamFetchException("考试页加载超时，请确认统一身份会话仍然有效。");
             }
@@ -149,24 +148,52 @@ public sealed class EamsExamFetcher
             semesters = options.Semesters;
             batches = options.Batches;
             defaultSemesterId = options.DefaultSemesterId;
+
+            // 考试总览页的学期控件只展示当前学年或旧学年的少量选项，
+            // 不能代表完整学期列表。每次都复用排课查询页的 semesterCalendar
+            // 目录，显示全部学期；默认选中当前学年学期，避免初始读到旧学期。
+            try
+            {
+                var syllabus = await new EamsSyllabusFetcher().FetchSemestersAsync(webView, cancellationToken);
+                if (syllabus.Semesters.Count > 0)
+                {
+                    var catalog = syllabus.Semesters
+                        .Select(option => new ExamSemesterOption(option.Id, option.Label, option.Selected))
+                        .ToList();
+                    defaultSemesterId =
+                        MatchCurrentSemester(catalog)
+                        ?? catalog.FirstOrDefault(option => option.Id == syllabus.DefaultId)?.Id
+                        ?? catalog.FirstOrDefault(option => option.Id == defaultSemesterId)?.Id
+                        ?? catalog.FirstOrDefault(option => option.Selected)?.Id
+                        ?? catalog[0].Id;
+                    semesters = catalog
+                        .Select(option => new ExamSemesterOption(
+                            option.Id, option.Label, option.Id == defaultSemesterId))
+                        .ToList();
+                }
+            }
+            catch
+            {
+                // 学期目录读取失败时仍保留考试页原有的学期选项，不阻断考试查询。
+            }
             if (string.IsNullOrWhiteSpace(semesterId))
             {
                 semesterId = defaultSemesterId;
             }
         }
 
+        var detailMarker = "_=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var query = new List<string>
         {
             "examBatch.id=" + Uri.EscapeDataString(string.IsNullOrWhiteSpace(batchId) ? "0" : batchId),
-            "_=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+            detailMarker,
         };
         if (!string.IsNullOrWhiteSpace(semesterId))
         {
             query.Insert(0, "semester.id=" + Uri.EscapeDataString(semesterId));
         }
-        core.Navigate(DetailUrl + "?" + string.Join("&", query));
-
-        if (!await WaitForEamsReadyAsync(core, deadline, cancellationToken))
+        var detailUrl = DetailUrl + "?" + string.Join("&", query);
+        if (!await NavigateAndWaitAsync(core, detailUrl, cancellationToken))
         {
             throw new ExamFetchException("考试明细页加载超时，请确认统一身份会话仍然有效。");
         }
@@ -182,34 +209,35 @@ public sealed class EamsExamFetcher
         };
     }
 
-    private static async Task<bool> WaitForEamsReadyAsync(
+    private static async Task<bool> NavigateAndWaitAsync(
         CoreWebView2 core,
-        DateTime deadline,
+        string url,
         CancellationToken cancellationToken)
     {
-        while (DateTime.UtcNow < deadline)
+        var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs args) =>
+            completion.TrySetResult(args.IsSuccess);
+
+        core.NavigationCompleted += OnNavigationCompleted;
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            if (Uri.TryCreate(core.Source, UriKind.Absolute, out var uri) &&
-                uri.Host.Equals("bkjw.chd.edu.cn", StringComparison.OrdinalIgnoreCase))
+            core.Navigate(url);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(Timeout);
+            try
             {
-                try
-                {
-                    var raw = await core.ExecuteScriptAsync("document.readyState");
-                    var state = DecodeString(raw);
-                    if (string.Equals(state, "complete", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                }
-                catch
-                {
-                    // Navigation may have replaced the document.
-                }
+                return await completion.Task.WaitAsync(timeout.Token);
             }
-            await Task.Delay(500, cancellationToken);
+            catch (OperationCanceledException)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return false;
+            }
         }
-        return false;
+        finally
+        {
+            core.NavigationCompleted -= OnNavigationCompleted;
+        }
     }
 
     private static async Task<List<List<List<string>>>> ReadTablesAsync(CoreWebView2 core)
@@ -335,6 +363,34 @@ public sealed class EamsExamFetcher
             data[headers[index]] = index < values.Count ? values[index] : string.Empty;
         }
         return data;
+    }
+
+    public static string? MatchCurrentSemester(IReadOnlyList<ExamSemesterOption> semesters)
+    {
+        var now = DateTime.Now;
+        var startYear = now.Month >= 8 ? now.Year : now.Year - 1;
+        var term = now.Month >= 8 || now.Month <= 2 ? 1 : 2;
+        var academicYear = $"{startYear}-{startYear + 1}";
+        foreach (var option in semesters)
+        {
+            var label = option.Label
+                .Replace(" ", string.Empty, StringComparison.Ordinal)
+                .Replace("\u3000", string.Empty, StringComparison.Ordinal)
+                .Replace("第", string.Empty, StringComparison.Ordinal)
+                .Replace("一学期", "1学期", StringComparison.Ordinal)
+                .Replace("二学期", "2学期", StringComparison.Ordinal)
+                .Replace("学期一", "学期1", StringComparison.Ordinal)
+                .Replace("学期二", "学期2", StringComparison.Ordinal);
+            var matchesTerm =
+                label.Contains($"学年{term}学期", StringComparison.Ordinal) ||
+                label.Contains($"学期{term}", StringComparison.Ordinal) ||
+                label.Contains($"学年{term}", StringComparison.Ordinal);
+            if (label.Contains(academicYear, StringComparison.Ordinal) && matchesTerm)
+            {
+                return option.Id;
+            }
+        }
+        return null;
     }
 
     private static string? DecodeString(string raw)
