@@ -4,62 +4,59 @@
 
 # MyCHU for Windows
 
-长安大学校园助手，现在电脑上也能用了。
+长安大学校园助手 [MyCHU](https://github.com/RinnMoe/my_chu) 的 Windows 客户端
 
 **[下载安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)** · [下载免安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip) · [发布说明](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0) · [反馈问题](https://github.com/mhunice/my_chu/issues)
 
 </div>
 
-这是 MyCHU 的 Windows 版，由 [mhunice](https://github.com/mhunice) 基于 [Rinn 的原项目](https://github.com/RinnMoe/my_chu) 适配，**免费、开源**。
+本项目是 [MyCHU](https://github.com/RinnMoe/my_chu) 的 Windows 适配版本，由 [mhunice](https://github.com/mhunice) 基于 [Rinn](https://github.com/RinnMoe) 的原版项目使用 WinUI 3 重新开发，免费开源。
 
-界面用 WinUI 3 重新做了，支持浅色、深色和跟随系统主题，也能随窗口大小调整布局。这是同学开发的第三方工具，不是学校官方软件。
+本软件为学生开发的第三方校园工具，与长安大学官方无关。界面支持浅色、深色及跟随系统主题。
 
-## 能做什么
+## 主要功能
 
-- **看课表**：从教务系统导入，切换周次和学期，也能自己加课、改课，查看班级课表，导出到日历。
-- **和好友分享课表**：输入学号发送，接收后可以保存在电脑上，随时查看。
-- **查成绩、考试和空教室**：查看绩点、考试时间地点、全校排课和教室占用情况。
-- **找教学楼和教室**：校园地图支持地点搜索，部分楼栋能看室内地图，课表里的教室也可以直接点过去。
-- **处理学习上的事**：查看畅课课件和待办，使用畅课签到、学习通、智慧树等服务。
-- **查校园信息**：通知公告、校历、宿舍电费、空闲充电桩，还有体测计算器。
-- **收校园邮件**：在软件里打开邮箱，登录后可以记住登录状态。
-- **接收提醒**：课前、考试和待办截止前提醒，首页也会显示当天课程、天气和近期事项。
+- **课程表**：支持从教务系统导入课表，切换学期与周次，查看班级课表，手动增改课程及导出 `.ics` 日历文件；支持通过学号与好友互传课表并保存在本地。
+- **教务与学习**：支持查询成绩与绩点、考试安排、全校排课及空教室占用情况；接入畅课课件下载、待办与签到，以及学习通、智慧树。
+- **校园服务**：提供校园地图（支持地点与教室搜索、部分教学楼室内图，可从课表或考试地点直接跳转定位）、通知公告、校历、宿舍电费、空闲充电桩及体测计算器。
+- **邮箱与提醒**：内置校园邮箱入口，登录后可保持会话；首页集中展示当日课程、天气与近期事项，并在课前、考试及待办截止前发送提醒。
 
-有些功能会在软件里打开对应网页。需要账号的服务，第一次使用时按提示登录即可；学校要求重新登录时仍需重新验证。
+部分服务以内置浏览器方式加载原网页。需要登录的功能在首次使用时按提示完成认证即可；当学校要求验证码或会话过期时，需要重新验证。
 
-## 下载安装
+## 下载与安装
 
-**[Windows v1.0.0 已发布](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0)**，选一个下载就行：
+当前最新版本为 [windows-v1.0.0](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0)，仅支持 **Windows x64**：
 
-- **[安装版（约 180 MB）](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)**：双击安装，装好后从桌面或开始菜单打开。不需要另装证书。
-- **[免安装版（约 110 MB）](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip)**：完整解压后运行里面的 `MyChu.WinUI.exe`。别只拿走那个 EXE，同文件夹里的其他文件也要保留。
+- **安装版（约 180 MB）**：下载 [MyCHU-Setup.exe](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)，运行安装程序即可，安装完成后会自动创建桌面与开始菜单快捷方式。
+- **免安装版（约 110 MB）**：下载 [MyCHU-portable-1.0.0-x64.zip](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip)，完整解压后运行目录内的 `MyChu.WinUI.exe`（请保留整个文件夹，不要单独将 exe 移出）。
 
-想核对下载的文件，可以查看 [SHA-256 校验值](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/SHA256SUMS.txt)。
+如需核对安装包完整性，可查看 [SHA256SUMS.txt](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/SHA256SUMS.txt)。
 
-目前只有 **Windows x64** 版本。安装包带有所需的 .NET 运行文件，不用自己装开发工具。网页打不开时，可以检查电脑是否安装了 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
+安装与运行说明：
 
-安装程序目前没有正式代码签名，Windows 可能提示“未知发布者”。MSIX 包还需要额外信任证书，普通使用建议选 EXE 安装版。
+- 安装包已包含所需的 .NET 运行时，无需额外安装运行环境。若软件内嵌网页无法打开，请检查并安装 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)（Windows 11 通常已预装）。
+- 由于项目暂未配置正式代码签名证书，运行安装程序时 Windows 可能提示“未知发布者”，选择继续运行即可。
 
-## 关于通知
+## 通知与自启动
 
-默认开启开机自启动，可以在「**选项 → 通知与提醒**」里关闭，也能调整各类提醒的提前时间。
+软件默认开启开机自启动，可在「**选项 → 通知与提醒**」中关闭，并自定义各类提醒的提前时间。
 
-**想收到提醒，就要让软件保持运行。关掉软件后不会继续提醒。** 同时记得允许 Windows 通知，勿扰模式也可能让通知不弹出来。
+提醒功能仅在软件运行期间生效，**关闭软件后不会继续推送通知**。如开启后仍未收到提醒，请检查系统通知权限及勿扰模式设置。
 
-## 还有哪些没做
+## 当前限制
 
-Windows 版还没把手机版的功能全搬过来：
+与移动端原版相比，Windows 版仍有部分功能未完整迁移：
 
-- 课程记录目前只能记笔记，没有回放、字幕和 AI 摘要。
-- 课表可以导出日历文件（`.ics`），暂不提供 WakeUp 导出。
-- 云达人插座、淘宝取件码没有做；课程空间也还没接入。
-- 目前没有自动更新，需要手动下载新版本。
+- 课程记录目前仅支持本地文本笔记，暂不支持课堂回放、字幕及 AI 摘要。
+- 课表目前支持导出 `.ics` 日历文件，暂不支持 WakeUp 导出。
+- 未包含云达人插座、淘宝取件码等移动端专属功能，课程空间暂未接入。
+- 暂不支持自动更新，发布新版本后需前往 Releases 页面手动下载。
 
-更详细的进度和编译方法在 [开发文档](winui/README.md)。Windows 原生客户端的代码在 [winui](winui) 目录，仓库里也保留了原版 Flutter 代码。
+详细的适配进度与源码编译方式请参阅 [开发文档](winui/README.md)。Windows 原生客户端源码位于 [winui](winui) 目录，仓库根目录同时保留了原版 Flutter 代码。
 
-## 遇到问题
+## 问题反馈
 
-到 [Issues](https://github.com/mhunice/my_chu/issues) 留言，写一下怎么操作会出问题，最好附上报错或截图。发之前记得遮住学号、密码等个人信息。
+使用中遇到问题或有改进建议，欢迎前往 [Issues](https://github.com/mhunice/my_chu/issues) 提交反馈。描述问题时请尽量说明复现步骤，并附上报错信息或截图；提交前请注意隐去学号、密码等个人敏感信息。
 
 ## 作者与致谢
 
@@ -67,6 +64,8 @@ Windows 版还没把手机版的功能全搬过来：
 - **原版作者**：[Rinn](https://github.com/RinnMoe)
 - **原项目贡献者**：znm2500、Qishihe、lzy718cr-code
 
-感谢原项目，以及 [HFUT-Schedule](https://github.com/Chiu-xaH/HFUT-Schedule)、[DanXi](https://github.com/DanXi-Dev/DanXi) 等项目带来的帮助和启发。
+感谢原项目，以及 [HFUT-Schedule](https://github.com/Chiu-xaH/HFUT-Schedule)、[DanXi](https://github.com/DanXi-Dev/DanXi) 等开源项目带来的帮助与启发。
 
-本项目使用 [MPL-2.0 协议](LICENSE)。如果你修改后再发给别人，请保留许可声明，并提供对应版本的源码。本 Windows 版的源码就在[这个仓库](https://github.com/mhunice/my_chu)。
+## 开源协议
+
+本项目基于 [MPL-2.0](LICENSE) 协议开源。如对代码进行修改并重新分发，请保留原有许可声明并公开对应版本的源码。本 Windows 版的完整源码托管于 [mhunice/my_chu](https://github.com/mhunice/my_chu)。
