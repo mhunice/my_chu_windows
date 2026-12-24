@@ -6,7 +6,7 @@
 
 长安大学校园助手，现在电脑上也能用了。
 
-[下载](https://github.com/mhunice/my_chu/releases) · [反馈问题](https://github.com/mhunice/my_chu/issues) · [开发文档](winui/README.md)
+**[下载安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)** · [下载免安装版](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip) · [发布说明](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0) · [反馈问题](https://github.com/mhunice/my_chu/issues)
 
 </div>
 
@@ -29,10 +29,12 @@
 
 ## 下载安装
 
-安装包会放在 **[Releases](https://github.com/mhunice/my_chu/releases)**，目前还没上传。
+**[Windows v1.0.0 已发布](https://github.com/mhunice/my_chu/releases/tag/windows-v1.0.0)**，选一个下载就行：
 
-- **安装版**：运行 `MyCHU-Setup.exe`，装好后从桌面或开始菜单打开。不需要另装证书。
-- **免安装版**：下载 ZIP，完整解压后运行里面的 `MyChu.WinUI.exe`。别只拿走那个 EXE，同文件夹里的其他文件也要保留。
+- **[安装版（约 180 MB）](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-Setup.exe)**：双击安装，装好后从桌面或开始菜单打开。不需要另装证书。
+- **[免安装版（约 110 MB）](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/MyCHU-portable-1.0.0-x64.zip)**：完整解压后运行里面的 `MyChu.WinUI.exe`。别只拿走那个 EXE，同文件夹里的其他文件也要保留。
+
+想核对下载的文件，可以查看 [SHA-256 校验值](https://github.com/mhunice/my_chu/releases/download/windows-v1.0.0/SHA256SUMS.txt)。
 
 目前只有 **Windows x64** 版本。安装包带有所需的 .NET 运行文件，不用自己装开发工具。网页打不开时，可以检查电脑是否安装了 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。
 
